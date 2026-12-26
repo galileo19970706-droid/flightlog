@@ -74,6 +74,8 @@ textarea{min-height:88px;resize:vertical}#itxt{min-height:190px}
 #bl p{display:flex;flex-wrap:wrap;gap:6px}#bl p span{background:var(--field);border:1px solid var(--line);border-radius:14px;padding:3px 12px;font-size:14px}
 .ck{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}.ck input{width:24px;height:24px;min-height:0;margin:0;flex:none;accent-color:var(--acc)}.ck small{display:block;font-weight:500;color:var(--dim);font-size:13px}.tr{display:inline-block;border:1px solid var(--line);background:var(--field);border-radius:12px;padding:1px 10px;font-size:13px;margin-right:6px}
 #rt{font-size:14px;color:var(--dim);line-height:1.5}#rt div{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}#rt button{padding:6px 14px;font-size:15px}
+#play{width:100%;margin-top:18px;min-height:52px;font-size:17px}
+#mv{width:fit-content;max-width:calc(100vw - 20px);background:#2a0f1c;color:#fff;overflow:hidden}#mc{display:block;margin:auto;height:min(calc(100dvh - 150px),calc((100vw - 20px)*16/9));aspect-ratio:9/16}#mv .act{justify-content:center;padding:8px 10px 14px;gap:6px}#mv button{color:#6b1c42;background:#fff;padding-inline:10px;font-size:14px}#mm{text-align:center;font-size:14px;padding:6px 12px 0;min-height:28px}
 .th{display:flex;flex-wrap:wrap;gap:6px;grid-column:2/-1;margin-top:4px}.th img{width:64px;height:64px;object-fit:cover;border-radius:12px;background:var(--line)}
 #album{display:flex;gap:10px;overflow-x:auto;padding:4px 4px 10px}#album button{flex:none;padding:0;border:0;border-radius:18px;width:124px;height:124px;overflow:hidden;background:var(--line)}#album img{width:100%;height:100%;object-fit:cover;display:block}
 #pics{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}#pics div{position:relative}#pics img{width:84px;height:84px;object-fit:cover;border-radius:14px;display:block}#pics div button{position:absolute;right:-8px;top:-8px;min-height:32px;width:32px;height:32px;padding:0;line-height:1}#pa{width:84px;height:84px;border-style:dashed;border-color:var(--dim);border-radius:14px;padding:4px;font-size:14px}
@@ -97,6 +99,7 @@ dialog form h3{grid-column:1/-1;font:800 17px "M PLUS Rounded 1c",sans-serif;pad
 <main class="w">
 <div class="stats" id="stats"></div>
 <p id="note" role="status"></p>
+<button class="main" id="play" hidden>旅をふりかえる</button>
 <div class="bar"><input id="q" type="search" aria-label="検索" placeholder="空港、航空会社、便名、メモで検索"><select id="yr" aria-label="年"><option value="">すべての年</option></select><button id="shot" disabled>スクショから追加</button><button id="imp" disabled>まとめて入力</button><input type="file" id="sf" accept="image/*" multiple hidden><button id="set">設定・バックアップ</button></div>
 <section id="alb" hidden><h2>思い出の写真</h2><div id="album"></div></section>
 <section id="been" hidden><h2>行った国と都市</h2><p id="bn"></p><ul id="bl"></ul><p class="hint">乗り継ぎだけの場所は、その便を開いて「到着地は乗り継ぎだけ」に印を付けると数えません。国を押すと、その国の便だけを表示します。</p></section>
@@ -134,6 +137,7 @@ dialog form h3{grid-column:1/-1;font:800 17px "M PLUS Rounded 1c",sans-serif;pad
 <div class="act"><button type="button" id="rs">読み込む</button><button type="button" id="exp">CSVで保存</button><button type="button" id="bk">バックアップを保存</button></div>
 <div class="act"><button type="button" class="x">閉じる</button></div></form></dialog>
 <dialog id="view" aria-label="写真"><div id="vs"></div><div class="act"><button id="vp">前へ</button><button id="vn">次へ</button><button class="x">閉じる</button></div></dialog>
+<dialog id="mv" aria-label="旅のふりかえり"><canvas id="mc" width="720" height="1280" role="img" aria-label="乗ったフライトを順にたどるアニメーション"></canvas><p id="mm" role="status"></p><div class="act"><button id="mp">一時停止</button><button id="mr">はじめから</button><button id="ms">動画にする</button><button class="x">閉じる</button></div></dialog>
 <dialog id="gift" aria-label="メッセージ"><div class="in"><svg viewBox="0 0 74 50" aria-hidden="true"><path d="M12 27C2 20 2 10 7 5l11 9z" fill="#ff6f9f"/><path d="M8 25C10 13 28 9 46 11c14 1.500 24 8 24 16S60 41 42 41C22 41 7 36 8 25z" fill="#fff"/><path d="M8 27c4 6 18 9 34 9 14 0 24-3 28-8-1 8-12 13-28 13C22 41 7 37 8 27z" fill="#ffd3e2"/><path d="M27 29h17c-2 10-9 18-18 19 0-7 0-13 1-19z" fill="#ff8fb5"/><g fill="#8ed6f5"><circle cx="22" cy="21" r="2.700"/><circle cx="31" cy="20" r="2.700"/><circle cx="40" cy="20" r="2.700"/></g><circle cx="54" cy="21" r="2.300" fill="#5a2140"/><circle cx="64" cy="21.500" r="2.300" fill="#5a2140"/><path d="M56.500 25.500q2.500 3 5 0" fill="none" stroke="#5a2140" stroke-width="1.700" stroke-linecap="round"/><ellipse cx="51" cy="27" rx="3.200" ry="2" fill="#ffa3c1"/><ellipse cx="66" cy="27" rx="2.400" ry="1.800" fill="#ffa3c1"/></svg><p id="gm"></p><button class="x">はじめる</button></div></dialog>
 <div id="toast" role="status" hidden><span></span><button></button></div>
 <script src="d3-array.min.js"></script><script src="d3-geo.min.js"></script><script src="topojson-client.min.js"></script>
@@ -220,7 +224,7 @@ function render(){
  const rk=(t,a,l,ic)=>a.length?`<h2>${t}</h2>`+a.slice(0,6).map(x=>`<div class="rk"><span>${ic?ic(x[0]):''}${esc(l(x[0]))}</span><b>${x[1]}</b><u style="width:${x[1]/a[0][1]*100}%"></u></div>`).join(''):'';
  $('rank').innerHTML=rk('よく使う空港',aps,lab)+rk('よく乗る航空会社',count(done.map(f=>f.al)),x=>x,x=>fin(x))+rk('よく乗る路線',count(done.map(f=>[f.from,f.to].sort().join('–'))),x=>x.split('–').map(nm).join(' – '));
  if(loaded){$('empty').hidden=fl.length>0;$('empty').textContent='まだ記録がありません。乗った路線がここに線で描かれます。'}
- $('zoom').hidden=!v.length||$('map').hasAttribute('hidden');$('exp').disabled=!fl.length;draw(done.length?done:v);globeRoutes(done.length?done:v)}
+ $('play').hidden=!done.some(f=>km(f));$('zoom').hidden=!v.length||$('map').hasAttribute('hidden');$('exp').disabled=!fl.length;draw(done.length?done:v);globeRoutes(done.length?done:v)}
 let mapV=[];
 function draw(v){if(v)mapV=v;const s=$('map'),W=s.clientWidth,H=s.clientHeight;if(!W||!land)return;
  const P=c=>{const a=AP.get(c);return[a.lon,a.lat]},ok=mapV.filter(f=>AP.has(f.from)&&AP.has(f.to));
@@ -319,6 +323,61 @@ requestAnimationFrame(tick);
 const io=new IntersectionObserver(e=>seen=e[0].isIntersecting);io.observe(G);const go=new ResizeObserver(()=>globe());go.observe(G);
 G.onpointerdown=e=>{drag=[e.clientX,e.clientY,lam,phi];G.setPointerCapture(e.pointerId)};G.onpointermove=e=>{if(!drag)return;lam=drag[2]+(e.clientX-drag[0])*.4;phi=Math.max(-70,Math.min(70,drag[3]-(e.clientY-drag[1])*.4));globe()};G.onpointerup=G.onpointercancel=()=>drag=null;
 $('mode').onclick=()=>{const m=$('map').hasAttribute('hidden');$('map').toggleAttribute('hidden',!m);G.toggleAttribute('hidden',m);$('mode').textContent=m?'地球で見る':'地図で見る';render();globe()};
+
+// 旅のふりかえり（すべて canvas に描くので、そのまま動画にできる）
+const PAL={'':['#ffc3d9','#fff1f6','#ff8fb6','#6b1c42','#d42a6e'],blue:['#bfe0ff','#f3faff','#6fb1f0','#123a6b','#1561cf'],violet:['#dccdfb','#f8f4ff','#a98ae6','#3b2370','#6a45b8'],teal:['#b5e6e6','#f1fcfb','#5fbcc0','#0c4249','#0b7480']};
+const mc=$('mc'),mg=mc.getContext('2d'),MW=720,MH=1280,GX=360,GY=650,ease=x=>x<.5?2*x*x:1-(2-2*x)**2/2,cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+let mvS=null;const planeIm=new Image;planeIm.src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="296" height="200" viewBox="0 0 74 50">'+BODY+'</svg>');
+const polys=g=>(g?.features?g.features.map(f=>f.geometry):g?.geometry?[g.geometry]:[]).flatMap(x=>x.type==='MultiPolygon'?x.coordinates:x.type==='Polygon'?[x.coordinates]:[]);
+const thin=q=>{const o=[q[0]];for(const c of q){const l=o.at(-1);if(Math.abs(c[0]-l[0])+Math.abs(c[1]-l[1])>.09)o.push(c)}o.push(q[0]);return o};
+function tripOrder(v){const by=new Map;for(const f of[...v].reverse()){if(!km(f))continue;if(!by.has(f.date))by.set(f.date,[]);by.get(f.date).push(f)}const o=[];let at='';
+ for(const g of by.values())while(g.length){let i=g.findIndex(f=>tkey(f.from)===at);if(i<0)i=g.findIndex(f=>!g.some(x=>x!==f&&tkey(x.to)===tkey(f.from)));const f=g.splice(Math.max(0,i),1)[0];at=tkey(f.to);o.push(f)}return o}
+async function mvBuild(){const v=tripOrder(view().filter(f=>!future(f))),skip=transit(),T=cl(75/v.length,.35,3),P=c=>{const a=AP.get(c);return[a.lon,a.lat]},p50=polys(land),p110={type:'MultiPolygon',coordinates:polys(gland)};
+ let t=2.6,kmS=0,left=20;const C=new Set,Z=new Set,L=[];const see=c=>{const a=AP.get(c);if(a){C.add(a.country);Z.add(a.country+town(a))}};
+ const near=new Map;for(const f of v){const a=P(f.from),b=P(f.to),d=d3.geoDistance(a,b),ip=d3.geoInterpolate(a,b),z=cl(.62/d,1,4.500),mid=ip(.5);let g=p110;
+  if(z>1.600&&p50.length){const k=Math.round(mid[0]/12)+','+Math.round(mid[1]/12);if(!near.has(k))near.set(k,{type:'MultiPolygon',coordinates:p50.filter(q=>q[0].some((c,i)=>i%6===0&&d3.geoDistance(c,mid)<.8)).map(q=>[thin(q[0])]).filter(q=>q[0].length>3)});g=near.get(k)}
+  if(!skip.has('<'+f.id))see(f.from);if(!skip.has(f.id+'>'))see(f.to);kmS+=km(f);let ph=null;
+  if(f.ph?.length&&left>0&&T>=.8){const p=await getPic(f.ph[0]).catch(()=>null);if(p){const u=URL.createObjectURL(p.blob);try{const im=new Image;im.src=u;await im.decode();const k=Math.min(1,560/Math.max(im.naturalWidth,im.naturalHeight));ph=document.createElement('canvas');ph.width=im.naturalWidth*k;ph.height=im.naturalHeight*k;ph.getContext('2d').drawImage(im,0,0,ph.width,ph.height);left--}catch{ph=null}URL.revokeObjectURL(u)}}
+  const len=T+(ph?1.900:0);L.push({f,a,b,ip,z,g,ph,t0:t,T,len,km:kmS,k0:kmS-km(f),c:C.size,y:Z.size});t+=len}
+ const S={L,end:t,total:t+4.500,pal:PAL[db.set.color||'']||PAL[''],title:document.title,p110,span:v[0].date.slice(0,4)+(v.at(-1).date.slice(0,4)!==v[0].date.slice(0,4)?' – '+v.at(-1).date.slice(0,4):'')};
+ const txt=[S.title,S.span,'0123456789,.kmの国・地域都市便地球周分年月日で乗り継ぎ→',...v.map(f=>nm(f.from)+nm(f.to)+f.al+f.no)].join('');await Promise.race([Promise.all(['500','800'].map(w=>document.fonts.load(w+' 40px "M PLUS Rounded 1c"',txt))).catch(()=>{}),new Promise(k=>setTimeout(k,3000))]);return S}
+function mvDraw(S,t){const g=mg,[bg,oc,gl,ink,ac]=S.pal,F=(w,z)=>g.font=`${w} ${z}px "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif`;
+ const tx=(s,x,y,w,z,c,max=640)=>{F(w,z);const m=g.measureText(s).width;if(m>max)F(w,z*max/m);g.fillStyle=c;g.fillText(s,x,y)};
+ g.globalAlpha=1;g.fillStyle=bg;g.fillRect(0,0,MW,MH);g.textAlign='center';
+ g.fillStyle='#ffffff90';for(const[x,y,k,i]of[[110,330,2.200,0],[610,250,2.800,1],[80,1010,2.900,2],[640,960,2.100,3]]){g.save();g.translate(x+Math.sin(t/3+i)*22,y);g.scale(k,k);g.fill(new Path2D(CL));g.restore()}
+ const n=S.L.length,i=t<S.L[0].t0?0:t>=S.end?n-1:S.L.findIndex(l=>t<l.t0+l.len),l=S.L[i],lt=t-l.t0,u=cl(lt/l.T),intro=t<S.L[0].t0,outro=t>=S.end,prev=S.L[i-1],A=ease(cl(u/.22)),fly=intro?0:ease(cl((u-.18)/.74));
+ let pos=l.ip(fly),cam=pos,z=l.z;if(intro){const q=ease(cl(t/2.600));cam=[l.a[0]-70*(1-q),l.a[1]*q+15*(1-q)];z=1+(l.z-1)*q**3}else if(outro){const q=ease(cl((t-S.end)/1.800));cam=[l.b[0]+(t-S.end)*14*q,l.b[1]*(1-q)+20*q];z=l.z+(1-l.z)*q}else if(A<1){const c0=prev?prev.b:l.a,z0=prev?prev.z:l.z;cam=d3.geoInterpolate(c0,l.a)(A);z=z0+(l.z-z0)*A;if(fly>0)cam=pos}
+ const R=292*z,pr=d3.geoOrthographic().clipAngle(90).translate([GX,GY]).scale(R).rotate([-cam[0],-cam[1]]).clipExtent([[-10,-10],[MW+10,MH+10]]),path=d3.geoPath(pr,g);
+ g.beginPath();g.arc(GX,GY,R,0,7);g.fillStyle=oc;g.fill();g.lineWidth=12;g.strokeStyle='#fff';g.stroke();
+ g.beginPath();path(z>1.500?l.g:S.p110);g.fillStyle=gl;g.fill();
+ const upto=intro?0:outro?n:i;g.lineCap='round';g.lineWidth=3;g.strokeStyle=ac;g.globalAlpha=outro?.9:.38;g.beginPath();const seen=new Set;for(let k=0;k<upto;k++){const key=[S.L[k].f.from,S.L[k].f.to].sort().join();if(!seen.has(key)){seen.add(key);path({type:'LineString',coordinates:[S.L[k].a,S.L[k].b]})}}g.stroke();g.globalAlpha=1;
+ if(!intro&&!outro&&fly>0){g.beginPath();path({type:'LineString',coordinates:Array.from({length:25},(_,k)=>l.ip(fly*k/24))});g.lineWidth=7;g.stroke()}
+ const dot=(c,s)=>{if(d3.geoDistance(c,cam)>1.500)return;const q=pr(c);g.beginPath();g.arc(q[0],q[1],9,0,7);g.fillStyle=ac;g.fill();g.lineWidth=4;g.strokeStyle='#fff';g.stroke();if(s){F(800,28);g.lineWidth=8;g.strokeStyle=oc;g.lineJoin='round';g.strokeText(s,q[0],q[1]+44);g.fillStyle=ink;g.fillText(s,q[0],q[1]+44)}};
+ if(outro){const d=new Set;for(const x of S.L)for(const[c,k]of[[x.a,x.f.from],[x.b,x.f.to]])if(!d.has(k)){d.add(k);dot(c)}}else{dot(l.a,l.f.from);if(!intro)dot(l.b,l.f.to)}
+ if(planeIm.complete){g.save();if(outro){const th=-(t-S.end)*1.100+2.500;g.translate(GX+262*Math.cos(th),GY+150*Math.sin(th)-20);const fx=Math.sin(th)>=0?1:-1;g.scale(fx,1);g.drawImage(planeIm,-90,-61,180,122)}
+  else{const e=.012,p0=pr(l.ip(Math.max(0,fly-e))),p1=pr(l.ip(Math.min(1,fly+e))),q=pr(pos)||[GX,GY],dx=p1[0]-p0[0],dy=p1[1]-p0[1],fx=dx<0?-1:1,bob=Math.sin(t*5)*5,up=Math.sin(Math.PI*fly)*26;g.translate(q[0],q[1]-34-up+bob);g.rotate(cl(Math.atan2(dy,Math.abs(dx)),-1,1)*fx);g.scale(fx,1);
+   if(fly>.03&&fly<.97)for(let k=1;k<4;k++){g.save();g.translate(-70-k*34,10+Math.sin(t*6+k)*8);g.scale(4-k*.8,4-k*.8);g.fillStyle=ac;g.globalAlpha=1-k*.22;g.fill(new Path2D(HE));g.restore()}g.drawImage(planeIm,-81,-55,162,110)}g.restore()}
+ if(l.ph&&!intro&&!outro){const q=cl((lt-l.T*.93)/.35),o=cl((l.len-lt)/.25),e=ease(Math.min(q,o));if(e>0){const pw=l.ph.width,h=l.ph.height,k=Math.min(470/pw,470/h);g.save();g.translate(GX,GY+(1-e)*90);g.rotate((i%2?.05:-.05)*e);g.globalAlpha=e;g.shadowColor='#0004';g.shadowBlur=30;g.fillStyle='#fff';g.fillRect(-pw*k/2-18,-h*k/2-18,pw*k+36,h*k+84);g.shadowBlur=0;g.drawImage(l.ph,-pw*k/2,-h*k/2,pw*k,h*k);tx(nm(l.f.to),0,h*k/2+44,800,30,'#54203b',pw*k);g.restore()}}
+ const card=(y,h)=>{g.fillStyle='#ffffffe8';g.beginPath();g.roundRect?g.roundRect(40,y,640,h,36):g.rect(40,y,640,h);g.fill()};
+ if(intro){tx(S.title,GX,150,800,58,ink);tx(S.span,GX,215,500,36,ink);card(1080,110);tx(n+'便の旅をふりかえろう',GX,1149,800,38,ac)}
+ else if(outro){const e=ease(cl((t-S.end)/.8));g.globalAlpha=e;tx(S.title,GX,150,800,54,ink);tx(S.span,GX,210,500,34,ink);card(985,235);tx(nf(l.km)+' km',GX,1068,800,68,ac);tx(`${n}便・${l.c}の国と地域・${l.y}都市`,GX,1130,800,36,ink,590);tx(`地球 ${(l.km/40075).toFixed(1)} 周分`,GX,1184,500,30,ink);g.globalAlpha=1}
+ else{card(62,140);const[y,m,d]=l.f.date.split('-');tx(y+'年'+(m?+m+'月':'')+(d?+d+'日':''),GX,120,800,50,ink);const kk=l.k0+km(l.f)*fly;tx(`${i+1} / ${n}便　${nf(kk)} km`,GX,178,500,32,ink);
+  card(1040,170);tx(nm(l.f.from)+' → '+nm(l.f.to),GX,1120,800,46,ink,590);tx([l.f.al,l.f.no].filter(Boolean).join('　')||`${nf(km(l.f))} km`,GX,1176,500,30,ink,590)}
+ g.fillStyle='#ffffff80';g.fillRect(0,MH-12,MW,12);g.fillStyle=ac;g.fillRect(0,MH-12,MW*cl(t/S.total),12)}
+let mvT=0,mvL=0,mvOn=false,mvR=null,mvF=null,mvId=0;const mvBtn=()=>{$('mp').textContent=mvOn?'一時停止':mvT>=(mvS?.total||1)?'もう一度':'再生';$('ms').textContent=mvF?'動画を保存':'動画にする';$('ms').hidden=!mc.captureStream||!window.MediaRecorder;$('mp').disabled=$('mr').disabled=$('ms').disabled=!mvS||!!mvR};
+function mvTick(n){if(!mvS||!$('mv').open)return;requestAnimationFrame(mvTick);const dt=Math.min(.1,(n-mvL)/1000);mvL=n;if(!mvOn||document.hidden)return;mvT=Math.min(mvS.total,mvT+Math.max(0,dt));mvDraw(mvS,mvT);
+ if(mvR)$('mm').textContent=`動画を作っています… ${Math.floor(mvT)} / ${Math.ceil(mvS.total)}秒　画面はこのままにしてください`;
+ if(mvT>=mvS.total){mvOn=false;if(mvR){const x=mvR;setTimeout(()=>{if(x.state!=='inactive')x.stop()},250)}mvBtn()}}
+$('play').onclick=async()=>{const my=++mvId;mvS=null;mvF=null;mvR=null;mvT=0;mvOn=false;mvBtn();mg.fillStyle=(PAL[db.set.color||'']||PAL[''])[0];mg.fillRect(0,0,MW,MH);$('mm').textContent='準備しています…';$('mv').showModal();
+ try{const S=await mvBuild();if(my!==mvId||!$('mv').open)return;mvS=S;mvOn=true;$('mm').textContent='';mvBtn();mvL=performance.now();requestAnimationFrame(mvTick)}catch{if(my===mvId)$('mm').textContent='再生の準備ができませんでした。もう一度開いてください。'}};
+$('mp').onclick=()=>{if(mvT>=mvS.total)mvT=0;mvOn=!mvOn;mvBtn()};$('mr').onclick=()=>{mvT=0;mvOn=true;mvBtn()};
+$('ms').onclick=async()=>{if(mvF){const ok=await out(mvF.n,mvF.b,mvF.b.type);$('mm').textContent=ok===true?'動画を書き出しました。':'保存を取り消しました。もう一度押すと保存できます。';return}
+ const ty=['video/mp4;codecs=avc1.42E01F','video/mp4','video/webm;codecs=vp9','video/webm'].find(x=>MediaRecorder.isTypeSupported(x)),S=mvS,my=mvId,ch=[];let rec,st;try{st=mc.captureStream(30);rec=new MediaRecorder(st,{...(ty?{mimeType:ty}:{}),videoBitsPerSecond:5e6})}catch{$('mm').textContent='このスマホでは動画にできませんでした。画面録画でも残せます。';return}
+ rec.ondataavailable=e=>{if(e.data.size)ch.push(e.data)};rec.onerror=()=>{if(rec.state!=='inactive')rec.stop()};
+ rec.onstop=()=>{st.getTracks().forEach(x=>x.stop());if(mvR===rec)mvR=null;if(my!==mvId||mvS!==S)return;const b=new Blob(ch,{type:(rec.mimeType||ty||'video/mp4').split(';')[0]});if(mvT>=S.total&&b.size>1000){mvF={b,n:'flightlog-'+today()+(b.type.includes('mp4')?'.mp4':'.webm')};$('mm').textContent='動画ができました。「動画を保存」を押してください。'}else $('mm').textContent='動画を作れませんでした。もう一度試してください。';mvBtn()};
+ mvR=rec;mvT=0;mvDraw(S,0);rec.start(1000);mvOn=true;mvBtn()};
+document.addEventListener('visibilitychange',()=>{try{if(mvR)document.hidden?mvR.state==='recording'&&mvR.pause():mvR.state==='paused'&&mvR.resume()}catch{}});
+$('mv').onclose=()=>{mvId++;mvOn=false;const x=mvR;mvR=null;mvS=null;mvF=null;if(x&&x.state!=='inactive')x.stop()};
 
 let tt;function toast(t,b,fn){clearTimeout(tt);$('toast').hidden=false;$('toast').firstElementChild.textContent=t;const k=$('toast').lastElementChild;k.hidden=!b;k.textContent=b||'';k.onclick=()=>{$('toast').hidden=true;fn?.()};tt=setTimeout(()=>$('toast').hidden=true,8000)}
 const err=e=>'この端末に保存できませんでした。空き容量と、プライベートブラウズになっていないかを確認してください。';
