@@ -1,4 +1,4 @@
-const C='flightlog-5',F=['./','airports.csv','land-50m.json','land-110m.json','d3-array.min.js','d3-geo.min.js','topojson-client.min.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
+const C='flightlog-6',F=['./','airports.csv','land-50m.json','land-110m.json','d3-array.min.js','d3-geo.min.js','topojson-client.min.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('flightlog-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 // 保存済みを先に返し、つながっていれば裏で更新する

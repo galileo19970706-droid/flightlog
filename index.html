@@ -68,6 +68,7 @@ textarea{min-height:88px;resize:vertical}#itxt{min-height:190px}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#54203b;color:#fff;border:1px solid #ffffff40;border-radius:10px;padding:8px 8px 8px 18px;display:flex;gap:12px;align-items:center;width:max-content;max-width:calc(100vw - 24px);z-index:9}
 #toast button{background:#fff;color:#6b1c42;border:0}#toast span{padding-block:8px}
 [hidden]{display:none!important}
+.fin{width:36px;height:27px;vertical-align:-8px;margin-right:6px}.fin text{font:800 13px var(--num)}.rk .fin{width:30px;height:23px;vertical-align:-6px}
 .th{display:flex;flex-wrap:wrap;gap:6px;grid-column:2/-1;margin-top:4px}.th img{width:64px;height:64px;object-fit:cover;border-radius:12px;background:var(--line)}
 #album{display:flex;gap:10px;overflow-x:auto;padding:4px 4px 10px}#album button{flex:none;padding:0;border:0;border-radius:18px;width:124px;height:124px;overflow:hidden;background:var(--line)}#album img{width:100%;height:100%;object-fit:cover;display:block}
 #pics{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}#pics div{position:relative}#pics img{width:84px;height:84px;object-fit:cover;border-radius:14px;display:block}#pics div button{position:absolute;right:-8px;top:-8px;min-height:32px;width:32px;height:32px;padding:0;line-height:1}#pa{width:84px;height:84px;border-style:dashed;border-color:var(--dim);border-radius:14px;padding:4px;font-size:14px}
@@ -147,6 +148,12 @@ const km=f=>{const a=AP.get(f.from),b=AP.get(f.to);return a&&b?d3.geoDistance([a
 const hrs=k=>k?k/830+.5:0;
 const norm=s=>String(s??'').normalize('NFKC').toLowerCase().replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
 
+// 尾翼マーク：各社の色をイメージしたオリジナル（ロゴは使わない）
+const FIN=Object.fromEntries('NH13448f/3fa9e0 JLc8102e/ffffff MMb5179e/e85fc0 GKf26522/c9c9c9 BC1c3f94/ffd400 7G222222/8a8a8a 6J6aa52d/2f6b1f HD00a0c6/ffe100 JHd7263d/ffb000 IJ3aa655/ffffff ZG3d4a5c/7fd1b9 NUc8102e/f59a23 OC1f6fb5/f2a900 JWf5c400/1c4f9c NQ1c4f9c/f28c28 KE2a7fbf/d5273e OZ8a7a6b/c8102e 7Cf26a21/ffffff TWc8102e/1f8a4c LJ7ab800/004b87 BX0095da/c5d600 CId85a8a/6b4a9e BR00694b/f28c28 JX6b5642/c9a86a ITf5a800/222222 CX00645a/9fc5bd UO6b2c91/ffffff HXc8102e/7a1f7a CAd5142b/ffffff MU1c3f94/d5142b CZ0a7fc2/d5142b HO8a1538/c9a86a 9C2f9e44/ffffff TG4b2080/e0a526 XJe4002b/ffffff FDe4002b/ffffff VZe4002b/ffd400 SQ12284c/f0ab00 TRffd800/222222 MH0a3a82/d5142b AKe4002b/ffffff D7e4002b/ffffff GA00808a/5cc0c7 PR0a3a96/d5142b 5Jffc600/0a7fc2 VN00617f/d9a441 VJe4002b/ffd400 AIc8102e/8a1f5c EKd71a21/00843d QR5c0632/a99aa0 EYb08d4a/6b5a3a TKc8102e/ffffff LH05164d/ffad00 LXd5142b/ffffff OSd5142b/ffffff BA1c3f7c/d5142b VSd5142b/6b2c91 AF0a2a6b/d5142b KL00a1de/ffffff AY0b1560/ffffff SK10195f/a8b4d6 LO11397e/ffffff IBd5142b/ffb000 AZ0a4fa8/3aa655 TPd5142b/3aa655 U2f26000/ffffff FR0b3a82/f1c933 VYffcc00/6b6b6b UA0a3a96/5aa0e6 DL0b1f41/d5142b AA0a5fa8/d5142b AS01426a/64ccc9 HA413691/d5277c WN304cb2/ffbf27 B60033a0/6cb2eb ACd5142b/222222 AM0b2343/d5142b QFd5142b/ffffff JQf26522/222222 NZ1a1a1a/ffffff FJ6b4a2f/c9a86a SB0a6fb5/f2a900 ET3aa655/f1c933 MS0a3a6b/c9a86a'.split(' ').map(x=>[x.slice(0,2),x.slice(2).split('/')])),ALC=Object.fromEntries(Object.entries(AL).map(([c,n])=>[norm(n),c]));
+let finN=0;const fin=(al,no)=>{const c=al?ALC[norm(al)]||(/^(全日空|全日本空輸)$/.test(al)?'NH':al==='日本航空'?'JL':''):AL[(no||'').slice(0,2)]?no.slice(0,2):'';if(!c&&!al)return'';
+ const[a,b]=FIN[c]||['ff8fb6','ffffff'],dark=parseInt(a.slice(0,2),16)*.3+parseInt(a.slice(2,4),16)*.59+parseInt(a.slice(4),16)*.11<160,i='fin'+finN++;
+ return`<svg class="fin" viewBox="0 0 40 30" aria-hidden="true"><clipPath id="${i}"><path d="M2 29 17 4q2-3 6-3h12q4 0 3 4l-5 21q-1 3-4 3z"/></clipPath><g clip-path="url(#${i})"><path fill="#${a}" d="M0 0h40v30H0z"/><path fill="#${b}" d="M14 0h26v6H8z"/></g><path d="M2 29 17 4q2-3 6-3h12q4 0 3 4l-5 21q-1 3-4 3z" fill="none" stroke="#fff" stroke-width="1.500"/><text x="23" y="23" text-anchor="middle" fill="${dark?'#fff':'#222'}">${esc(c||'')}</text></svg>`};
+
 function find(q){q=norm(q).trim();if(!q)return[];const o=[];
  for(const a of AP.values()){const c=a.code.toLowerCase(),i=a.s.indexOf(q);if(c!==q&&i<0)continue;
   o.push([(c===q?100:0)+(norm(a.ja).startsWith(q)?20:0)+(i===0||a.s[i-1]===' '?8:0)+a.rank*3,a])}
@@ -168,12 +175,12 @@ function render(){
  let out='',y='';const cy=count(v.map(f=>f.date.slice(0,4)));
  for(const f of v.slice(0,shown)){const Y=f.date.slice(0,4);if(Y!==y){y=Y;out+=`<h3>${esc(Y)}<span>${cy.find(c=>c[0]===Y)[1]}便</span></h3>`}
   const[,m,d]=f.date.split('-'),sub=[f.al,f.no,f.cl,f.se,f.ac].filter(Boolean).map(esc).join('・');
-  out+=`<button class="f" data-id="${esc(f.id)}"><span class="d">${m?+m+(d?'/'+ +d:'月'):'—'}</span><span class="r">${esc(f.from)}<i>${esc(nm(f.from))}</i>${PLANE}${esc(f.to)}<i>${esc(nm(f.to))}</i></span><span class="k">${km(f)?nf(km(f))+' km':''}</span><span></span><span class="m">${future(f)?'<span class="plan">予定</span> ':''}${sub}${f.me?(sub?'<br>':'')+esc(f.me):''}</span>${f.ph?.length?`<span class="th">${f.ph.map(p=>`<img data-p="${esc(p)}" alt="写真を見る">`).join('')}</span>`:''}</button>`}
+  out+=`<button class="f" data-id="${esc(f.id)}"><span class="d">${m?+m+(d?'/'+ +d:'月'):'—'}</span><span class="r">${esc(f.from)}<i>${esc(nm(f.from))}</i>${PLANE}${esc(f.to)}<i>${esc(nm(f.to))}</i></span><span class="k">${km(f)?nf(km(f))+' km':''}</span><span></span><span class="m">${future(f)?'<span class="plan">予定</span> ':''}${fin(f.al,f.no)}${sub}${f.me?(sub?'<br>':'')+esc(f.me):''}</span>${f.ph?.length?`<span class="th">${f.ph.map(p=>`<img data-p="${esc(p)}" alt="写真を見る">`).join('')}</span>`:''}</button>`}
  $('list').innerHTML=out;$('more').hidden=v.length<=shown;
  const ph=v.flatMap(f=>(f.ph||[]).map(p=>[p,f])).slice(0,30);$('alb').hidden=!ph.length;$('album').innerHTML=ph.map(([p,f])=>`<button data-p="${esc(p)}" aria-label="${esc(nm(f.from)+'から'+nm(f.to)+'の写真')}"><img data-p="${esc(p)}" alt=""></button>`).join('');loadTh();
  $('none').hidden=!loaded||v.length>0;$('none').textContent=fl.length?'条件に合うフライトはありません。':'「フライトを追加」から最初の1便を記録してください。たくさんあるときは「まとめて入力」が早いです。';
- const rk=(t,a,l)=>a.length?`<h2>${t}</h2>`+a.slice(0,6).map(x=>`<div class="rk"><span>${esc(l(x[0]))}</span><b>${x[1]}</b><u style="width:${x[1]/a[0][1]*100}%"></u></div>`).join(''):'';
- $('rank').innerHTML=rk('よく使う空港',aps,lab)+rk('よく乗る航空会社',count(done.map(f=>f.al)),x=>x)+rk('よく乗る路線',count(done.map(f=>[f.from,f.to].sort().join('–'))),x=>x.split('–').map(nm).join(' – '));
+ const rk=(t,a,l,ic)=>a.length?`<h2>${t}</h2>`+a.slice(0,6).map(x=>`<div class="rk"><span>${ic?ic(x[0]):''}${esc(l(x[0]))}</span><b>${x[1]}</b><u style="width:${x[1]/a[0][1]*100}%"></u></div>`).join(''):'';
+ $('rank').innerHTML=rk('よく使う空港',aps,lab)+rk('よく乗る航空会社',count(done.map(f=>f.al)),x=>x,x=>fin(x))+rk('よく乗る路線',count(done.map(f=>[f.from,f.to].sort().join('–'))),x=>x.split('–').map(nm).join(' – '));
  if(loaded){$('empty').hidden=fl.length>0;$('empty').textContent='まだ記録がありません。乗った路線がここに線で描かれます。'}
  $('zoom').hidden=!v.length||$('map').hasAttribute('hidden');$('exp').disabled=!fl.length;draw(done.length?done:v);globeRoutes(done.length?done:v)}
 let mapV=[];
