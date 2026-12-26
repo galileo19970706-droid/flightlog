@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>フライトログ</title>
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#ffc3d9"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="フライトログ">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff8fb,#26121c);--ink:light-dark(#54203b,#ffeaf2);--dim:light-dark(#8a5470,#dcaec3);--line:light-dark(#f6d3e1,#54303f);--field:light-dark(#fff,#371b29);--sea:light-dark(#ffc3d9,#65233f);--land:light-dark(#fff3f8,#96466a);--hi:light-dark(#6b1c42,#ffeaf2);--rt:light-dark(#e0397c,#ffd0e2);--oc:light-dark(#fff1f6,#ffd9e7);--gl:light-dark(#ff8fb6,#e8709b);--acc:#d42a6e;--red:light-dark(#d42a6e,#ff8db5);--num:"M PLUS Rounded 1c",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.55 "M PLUS Rounded 1c","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:1px solid var(--line);background:var(--field);border-radius:22px;padding:8px 18px;font-weight:700}
+button:disabled{opacity:.5;cursor:default}
+button.main{background:#d42a6e;border-color:#d42a6e;color:#fff}
+:focus-visible{outline:3px solid #ff9d2e;outline-offset:2px}
+.w{max-width:1240px;margin:auto;padding-inline:max(16px,4vw)}
+#hero{background:var(--sea);color:var(--hi);position:relative;height:clamp(440px,64vh,620px);overflow:hidden}
+#map,#globe{position:absolute;inset:0;width:100%;height:100%}#globe{touch-action:pan-y;cursor:grab}
+#hero .w{position:relative;padding-top:calc(20px + env(safe-area-inset-top,0px));display:flex;justify-content:space-between;align-items:start;gap:12px;pointer-events:none}
+#hero .w>*{pointer-events:auto}
+h1{font-size:20px;font-weight:800;line-height:1.3}
+#km{font:700 clamp(40px,8vw,68px)/1 var(--num);margin-top:4px}#km small{font-size:.42em;margin-left:.2em}
+#lap{font-size:15px}
+#hb{position:absolute;right:max(16px,4vw);bottom:14px;display:flex;gap:8px}#hb button{background:#fff;color:#6b1c42;border:0}
+#empty{position:absolute;left:max(16px,4vw);right:120px;bottom:18px;max-width:26em;font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-bottom:1px solid var(--line);padding-block:18px;gap:12px}
+.stats div{font-size:14px;color:var(--dim)}.stats b{display:block;font:700 32px/1.1 var(--num);color:var(--ink)}
+.stats small{font-size:.55em}
+.bar{display:flex;flex-wrap:wrap;gap:10px;padding-block:20px 8px}
+.bar input{flex:1 1 200px}
+input,select,textarea{width:100%;min-height:44px;border:1px solid var(--dim);border-radius:14px;background:var(--field);padding:8px 12px;font-size:16px}
+.bar select{width:auto}
+#cols{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:40px;padding-bottom:64px}
+h2{font-size:20px;font-weight:800;margin:24px 0 8px}
+h3{font:700 26px/1 var(--num);padding:26px 0 8px;border-bottom:2px solid var(--ink);display:flex;justify-content:space-between;align-items:baseline}
+h3 span{font:500 14px "M PLUS Rounded 1c",sans-serif;color:var(--dim)}
+.f{display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:4px 14px;align-items:center;width:100%;text-align:start;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:12px 0;font-weight:500}
+.f:hover .r{color:var(--red)}
+.f .d{font:600 18px var(--num);color:var(--dim)}
+.r{font:700 24px/1.15 var(--num);display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px}
+.r i{font:500 14px "M PLUS Rounded 1c",sans-serif;color:var(--dim)}
+.r svg{width:34px;height:22px;align-self:center}
+.f .m{font-size:14px;color:var(--dim);overflow-wrap:anywhere}
+.f .k{font:600 17px var(--num);text-align:end;white-space:nowrap}
+.plan{color:var(--red);font-weight:700}
+.rk{display:grid;grid-template-columns:minmax(0,1fr) auto;font-size:15px;margin-bottom:10px;gap:0 8px}
+.rk b{font:700 17px var(--num)}.rk u{grid-column:1/-1;height:8px;background:var(--acc);border-radius:4px}
+#note{padding-block:14px;font-weight:700;color:var(--red)}#note:empty,#msg:empty{display:none}
+#none{padding:32px 0;color:var(--dim)}
+dialog{border:0;border-radius:24px;padding:0;width:min(600px,calc(100vw - 20px));max-height:calc(100dvh - 20px);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#3a0f25a8}
+dialog form{padding:20px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px 10px}
+dialog h2{margin:0;grid-column:1/-1}
+label{grid-column:span 3;font-size:14px;font-weight:700;position:relative}label.t{grid-column:span 2}.all{grid-column:1/-1}
+label input,label select,label textarea{font-weight:500;margin-top:4px}
+.sg{position:absolute;z-index:5;top:100%;left:0;width:100%;background:var(--field);border:1px solid var(--dim);border-radius:8px;max-height:270px;overflow:auto;box-shadow:0 10px 24px #3a0f2540}
+label:nth-of-type(5) .sg{left:auto;right:0}
+.sg div{padding:8px 12px;min-height:44px;cursor:pointer;font-weight:500;line-height:1.35}
+.sg div[aria-selected=true]{background:var(--acc);color:#fff}.sg b{font:700 18px var(--num);margin-right:6px}.sg small{display:block;font-size:13px;opacity:.8;overflow-wrap:anywhere}
+.act{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;align-items:center}
+.act .l{margin-right:auto;color:var(--red)}
+.hint{grid-column:1/-1;font-size:14px;color:var(--dim);line-height:1.6}
+#msg,#imsg{grid-column:1/-1;color:var(--red);font-weight:700;white-space:pre-line}
+textarea{min-height:88px;resize:vertical}#itxt{min-height:190px}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#54203b;color:#fff;border:1px solid #ffffff40;border-radius:10px;padding:8px 8px 8px 18px;display:flex;gap:12px;align-items:center;width:max-content;max-width:calc(100vw - 24px);z-index:9}
+#toast button{background:#fff;color:#6b1c42;border:0}#toast span{padding-block:8px}
+[hidden]{display:none!important}
+.th{display:flex;flex-wrap:wrap;gap:6px;grid-column:2/-1;margin-top:4px}.th img{width:64px;height:64px;object-fit:cover;border-radius:12px;background:var(--line)}
+#album{display:flex;gap:10px;overflow-x:auto;padding:4px 4px 10px}#album button{flex:none;padding:0;border:0;border-radius:18px;width:124px;height:124px;overflow:hidden;background:var(--line)}#album img{width:100%;height:100%;object-fit:cover;display:block}
+#pics{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}#pics div{position:relative}#pics img{width:84px;height:84px;object-fit:cover;border-radius:14px;display:block}#pics div button{position:absolute;right:-8px;top:-8px;min-height:32px;width:32px;height:32px;padding:0;line-height:1}#pa{width:84px;height:84px;border-style:dashed;border-color:var(--dim);border-radius:14px;padding:4px;font-size:14px}
+#view{width:min(1000px,calc(100vw - 20px));background:#2a0f1c;color:#fff}#vs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory}#vs figure{flex:0 0 100%;scroll-snap-align:center;margin:0;display:grid;align-content:center;justify-items:center}#vs img{max-width:100%;max-height:calc(100dvh - 150px);display:block}#vs figcaption{padding:10px 16px;font-weight:700}
+#view button{color:#6b1c42;background:#fff}#add{flex:none;white-space:nowrap}@media(max-width:480px){#ttl{font-size:17px}#add{padding-inline:14px;font-size:15px}}
+#view .act{padding:10px 16px 16px;justify-content:center}
+[data-c=blue]{--sea:light-dark(#1561cf,#0a3c8c);--land:light-dark(#4b8ce6,#1f58b0);--acc:#1561cf}
+[data-c=blue],[data-c=violet],[data-c=teal]{--hi:#fff;--rt:#fff;--oc:#fff;--gl:var(--land)}
+[data-c=violet]{--acc:#6a45b8;--sea:light-dark(#6a45b8,#432a80);--land:light-dark(#9474d6,#6246a6)}
+[data-c=teal]{--acc:#0b7480;--sea:light-dark(#0b7480,#07505a);--land:light-dark(#3d9ca6,#197581)}
+#gift .in{background:var(--sea);color:var(--hi);padding:36px 28px;text-align:center;display:grid;gap:22px;justify-items:center}
+#gift svg{width:120px}#gift p{font-size:19px;font-weight:700;white-space:pre-wrap;overflow-wrap:anywhere}#gift button{background:#fff;color:#6b1c42;border:0}
+dialog form h3{grid-column:1/-1;font:800 17px "M PLUS Rounded 1c",sans-serif;padding:10px 0 6px;border-bottom:1px solid var(--line)}
+.ap{cursor:pointer}
+@media(max-width:820px){#cols{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(6,minmax(0,1fr))}.stats div{grid-column:span 2}.stats div:nth-child(n+4){grid-column:span 3}}
+@media(max-width:480px){.f{grid-template-columns:44px minmax(0,1fr) auto;column-gap:8px}.stats b{font-size:26px}.r{font-size:21px}}
+</style></head><body>
+<header id="hero"><svg id="map" role="img" aria-label="乗った路線の地図" hidden></svg><svg id="globe" role="img" aria-label="飛行機がまわる地球と、乗った路線"></svg>
+<div class="w"><div><h1 id="ttl">フライトログ</h1><p id="km">0<small>km</small></p><p id="lap"></p></div><button class="main" id="add" disabled>フライトを追加</button></div>
+<p id="empty">記録を読み込んでいます…</p><div id="hb"><button id="zoom" hidden>世界全体</button><button id="mode">地図で見る</button></div></header>
+<main class="w">
+<div class="stats" id="stats"></div>
+<p id="note" role="status"></p>
+<div class="bar"><input id="q" type="search" aria-label="検索" placeholder="空港、航空会社、便名、メモで検索"><select id="yr" aria-label="年"><option value="">すべての年</option></select><button id="imp" disabled>まとめて入力</button><button id="set">設定・バックアップ</button></div>
+<section id="alb" hidden><h2>思い出の写真</h2><div id="album"></div></section>
+<div id="cols"><section><div id="list"></div><p id="none" hidden></p><button id="more" hidden>さらに表示</button></section><aside id="rank"></aside></div>
+</main>
+<dialog id="dlg" aria-labelledby="dt"><form id="fm" novalidate autocomplete="off">
+<h2 id="dt">フライトを追加</h2>
+<label class="t">年<input id="y" inputmode="numeric" maxlength="4" placeholder="2024"></label>
+<label class="t">月<select id="mo"></select></label><label class="t">日<select id="da"></select></label>
+<label>出発<input id="fr" role="combobox" aria-expanded="false" placeholder="羽田、HND"><div class="sg" hidden></div></label>
+<label>到着<input id="to" role="combobox" aria-expanded="false" placeholder="那覇、OKA"><div class="sg" hidden></div></label>
+<label>便名<input id="no" placeholder="NH461" maxlength="10"></label>
+<label>航空会社<input id="al" list="als" placeholder="便名から自動入力" maxlength="60"></label><datalist id="als"></datalist>
+<label class="t">クラス<select id="cl"><option value="">未選択</option><option>エコノミー</option><option>プレミアムエコノミー</option><option>ビジネス</option><option>ファースト</option><option>国内線上位クラス</option></select></label>
+<label class="t">座席<input id="se" placeholder="12A" maxlength="8"></label><label class="t">機材<input id="ac" placeholder="787-9" maxlength="40"></label>
+<label class="all">メモ<textarea id="me" maxlength="2000"></textarea></label>
+<div class="all"><b style="font-size:14px">写真（10枚まで）</b><div id="pics"></div><input type="file" id="pf" accept="image/*" multiple hidden></div>
+<p class="hint">昔のフライトで日付があいまいなら、月や日は「不明」のままで保存できます。</p>
+<p id="msg" role="alert"></p>
+<div class="act"><button type="button" class="l" id="del">削除</button><button type="button" class="x">閉じる</button><button type="button" id="next">保存して次を入力</button><button class="main" id="save">保存</button></div>
+</form></dialog>
+<dialog id="idlg" aria-labelledby="it"><form id="ifm"><h2 id="it">まとめて入力</h2>
+<p class="hint">1行に1便、「日付, 出発, 到着」の順に書いてください。続けて「便名, 航空会社, クラス, 座席, 機材, メモ」も書けます。空港は3文字コードか日本語名。日付は年だけでも大丈夫です。このアプリで保存したCSVも貼り付けられます。</p>
+<label class="all">フライト<textarea id="itxt" placeholder="2024-03-12, HND, CTS, NH61&#10;2023-08, 成田, ホノルル&#10;2019, 関西, ICN"></textarea></label>
+<p id="imsg" role="alert"></p><div class="act"><button type="button" class="x">閉じる</button><button class="main" id="igo">追加する</button></div></form></dialog>
+<dialog id="sdlg" aria-labelledby="st"><form id="sfm"><h2 id="st">設定・バックアップ</h2>
+<label>名前<input id="sn" maxlength="20" placeholder="例：はな"></label><label>色<select id="sc"><option value="">ピンク</option><option value="blue">ブルー</option><option value="violet">バイオレット</option><option value="teal">ティール</option></select></label>
+<label class="all">メッセージ<textarea id="sm" maxlength="500" placeholder="バックアップを読み込んだときに、いちばん最初に表示されます"></textarea></label>
+<div class="act"><button type="button" id="pv">メッセージを見る</button><button class="main">設定を保存</button></div>
+<h3>バックアップ</h3><p class="hint">記録はこの端末の中だけにあります。機種変更や故障に備えて、ときどきバックアップを保存してください。写真、名前、色、メッセージも一緒に入ります。<br><span id="last"></span></p>
+<p id="smsg" role="alert" class="hint"></p>
+<input type="file" id="file" accept=".json,application/json" hidden>
+<div class="act"><button type="button" id="rs">読み込む</button><button type="button" id="exp">CSVで保存</button><button type="button" id="bk">バックアップを保存</button></div>
+<div class="act"><button type="button" class="x">閉じる</button></div></form></dialog>
+<dialog id="view" aria-label="写真"><div id="vs"></div><div class="act"><button id="vp">前へ</button><button id="vn">次へ</button><button class="x">閉じる</button></div></dialog>
+<dialog id="gift" aria-label="メッセージ"><div class="in"><svg viewBox="0 0 74 50" aria-hidden="true"><path d="M12 27C2 20 2 10 7 5l11 9z" fill="#ff6f9f"/><path d="M8 25C10 13 28 9 46 11c14 1.500 24 8 24 16S60 41 42 41C22 41 7 36 8 25z" fill="#fff"/><path d="M8 27c4 6 18 9 34 9 14 0 24-3 28-8-1 8-12 13-28 13C22 41 7 37 8 27z" fill="#ffd3e2"/><path d="M27 29h17c-2 10-9 18-18 19 0-7 0-13 1-19z" fill="#ff8fb5"/><g fill="#8ed6f5"><circle cx="22" cy="21" r="2.700"/><circle cx="31" cy="20" r="2.700"/><circle cx="40" cy="20" r="2.700"/></g><circle cx="54" cy="21" r="2.300" fill="#5a2140"/><circle cx="64" cy="21.500" r="2.300" fill="#5a2140"/><path d="M56.500 25.500q2.500 3 5 0" fill="none" stroke="#5a2140" stroke-width="1.700" stroke-linecap="round"/><ellipse cx="51" cy="27" rx="3.200" ry="2" fill="#ffa3c1"/><ellipse cx="66" cy="27" rx="2.400" ry="1.800" fill="#ffa3c1"/></svg><p id="gm"></p><button class="x">はじめる</button></div></dialog>
+<div id="toast" role="status" hidden><span></span><button></button></div>
+<script src="d3-array.min.js"></script><script src="d3-geo.min.js"></script><script src="topojson-client.min.js"></script>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),nf=n=>Math.round(n).toLocaleString('ja-JP');
+const AL=Object.fromEntries('NH:ANA,JL:JAL,MM:Peach,GK:ジェットスター・ジャパン,BC:スカイマーク,7G:スターフライヤー,6J:ソラシドエア,HD:AIRDO,JH:フジドリームエアラインズ,IJ:スプリング・ジャパン,ZG:ZIPAIR,NU:日本トランスオーシャン航空,OC:オリエンタルエアブリッジ,JW:バニラエア,NQ:AirJapan,KE:大韓航空,OZ:アシアナ航空,7C:チェジュ航空,TW:ティーウェイ航空,LJ:ジンエアー,BX:エアプサン,CI:チャイナエアライン,BR:エバー航空,JX:スターラックス航空,IT:タイガーエア台湾,CX:キャセイパシフィック航空,UO:香港エクスプレス,HX:香港航空,CA:中国国際航空,MU:中国東方航空,CZ:中国南方航空,HO:吉祥航空,9C:春秋航空,TG:タイ国際航空,XJ:タイ・エアアジアX,FD:タイ・エアアジア,VZ:タイ・ベトジェット,SQ:シンガポール航空,TR:スクート,MH:マレーシア航空,AK:エアアジア,D7:エアアジアX,GA:ガルーダ・インドネシア航空,PR:フィリピン航空,5J:セブパシフィック航空,VN:ベトナム航空,VJ:ベトジェットエア,AI:エア・インディア,EK:エミレーツ航空,QR:カタール航空,EY:エティハド航空,TK:ターキッシュ エアラインズ,LH:ルフトハンザ,LX:スイス,OS:オーストリア航空,BA:ブリティッシュ・エアウェイズ,VS:ヴァージン アトランティック,AF:エールフランス,KL:KLMオランダ航空,AY:フィンエアー,SK:スカンジナビア航空,LO:LOTポーランド航空,IB:イベリア航空,AZ:ITAエアウェイズ,TP:TAPポルトガル航空,U2:イージージェット,FR:ライアンエアー,VY:ブエリング航空,UA:ユナイテッド航空,DL:デルタ航空,AA:アメリカン航空,AS:アラスカ航空,HA:ハワイアン航空,WN:サウスウエスト航空,B6:ジェットブルー航空,AC:エア・カナダ,AM:アエロメヒコ航空,QF:カンタス航空,JQ:ジェットスター航空,NZ:ニュージーランド航空,FJ:フィジー・エアウェイズ,SB:エアカラン,ET:エチオピア航空,MS:エジプト航空'.split(',').map(s=>s.split(':')));
+const BODY='<path d="M12 27C2 20 2 10 7 5l11 9z" fill="#ff6f9f"/><path d="M8 25C10 13 28 9 46 11c14 1.500 24 8 24 16S60 41 42 41C22 41 7 36 8 25z" fill="#fff"/><path d="M8 27c4 6 18 9 34 9 14 0 24-3 28-8-1 8-12 13-28 13C22 41 7 37 8 27z" fill="#ffd3e2"/><path d="M27 29h17c-2 10-9 18-18 19 0-7 0-13 1-19z" fill="#ff8fb5"/><g fill="#8ed6f5"><circle cx="22" cy="21" r="2.700"/><circle cx="31" cy="20" r="2.700"/><circle cx="40" cy="20" r="2.700"/></g><circle cx="54" cy="21" r="2.300" fill="#5a2140"/><circle cx="64" cy="21.500" r="2.300" fill="#5a2140"/><path d="M56.500 25.500q2.500 3 5 0" fill="none" stroke="#5a2140" stroke-width="1.700" stroke-linecap="round"/><ellipse cx="51" cy="27" rx="3.200" ry="2" fill="#ffa3c1"/><ellipse cx="66" cy="27" rx="2.400" ry="1.800" fill="#ffa3c1"/>';
+const PLANE='<svg viewBox="0 0 74 50" aria-hidden="true">'+BODY+'</svg>';
+let pics=[];let AP=new Map,land=null,fl=[],col=null,loaded=false,edit=null,world=false,shown=100,autoAl='',busy=false;
+$('mo').innerHTML='<option value="">不明</option>'+Array.from({length:12},(_,i)=>`<option value="${i+1}">${i+1}月</option>`).join('');
+$('da').innerHTML='<option value="">不明</option>'+Array.from({length:31},(_,i)=>`<option value="${i+1}">${i+1}日</option>`).join('');
+$('als').innerHTML=Object.values(AL).map(a=>`<option value="${esc(a)}">`).join('');
+const dn=(()=>{try{return new Intl.DisplayNames('ja',{type:'region'})}catch{return null}})();
+const ctry=c=>{try{return dn?.of(c)||c}catch{return c}};
+const nm=c=>{const a=AP.get(c);return a?a.ja||a.city||a.name:c};
+const p2=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date;return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
+const future=f=>f.date>today().slice(0,f.date.length);
+const km=f=>{const a=AP.get(f.from),b=AP.get(f.to);return a&&b?d3.geoDistance([a.lon,a.lat],[b.lon,b.lat])*6371:0};
+const hrs=k=>k?k/830+.5:0;
+const norm=s=>String(s??'').normalize('NFKC').toLowerCase().replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
+
+function find(q){q=norm(q).trim();if(!q)return[];const o=[];
+ for(const a of AP.values()){const c=a.code.toLowerCase(),i=a.s.indexOf(q);if(c!==q&&i<0)continue;
+  o.push([(c===q?100:0)+(norm(a.ja).startsWith(q)?20:0)+(i===0||a.s[i-1]===' '?8:0)+a.rank*3,a])}
+ return o.sort((x,y)=>y[0]-x[0]).slice(0,8).map(x=>x[1])}
+function resolve(v){v=String(v||'').trim();const m=v.match(/^([A-Za-z]{3})(?:\s|$)/);if(m&&AP.has(m[1].toUpperCase()))return m[1].toUpperCase();
+ const n=norm(v),h=find(v);const e=h.filter(a=>norm(a.ja)===n||norm(a.city)===n||a.keys.split(' ').map(norm).includes(n));
+ return e.length?e[0].code:h.length===1?h[0].code:null}
+const lab=c=>c?c+' '+nm(c):'';
+
+function view(){const q=norm($('q').value).trim(),y=$('yr').value;
+ return fl.filter(f=>(!y||f.date.startsWith(y))&&(!q||norm([f.from,f.to,nm(f.from),nm(f.to),AP.get(f.from)?.keys,AP.get(f.to)?.keys,ctry(AP.get(f.from)?.country),ctry(AP.get(f.to)?.country),f.no,f.al,f.ac,f.se,f.cl,f.me].join(' ')).includes(q)))}
+function count(a){const m=new Map;for(const x of a)if(x)m.set(x,(m.get(x)||0)+1);return[...m].sort((a,b)=>b[1]-a[1])}
+function render(){
+ const ys=[...new Set(fl.map(f=>f.date.slice(0,4)))].sort().reverse(),cur=$('yr').value;
+ $('yr').innerHTML='<option value="">すべての年</option>'+ys.map(y=>`<option value="${esc(y)}">${esc(y)}年</option>`).join('');$('yr').value=ys.includes(cur)?cur:'';
+ const v=view(),done=v.filter(f=>!future(f)),tot=done.reduce((s,f)=>s+km(f),0),h=done.reduce((s,f)=>s+hrs(km(f)),0),aps=count(done.flatMap(f=>[f.from,f.to]));
+ $('km').innerHTML=nf(tot)+'<small>km</small>';$('lap').textContent=tot?`地球 ${(tot/40075).toFixed(tot<400750?1:0)} 周分`:'';
+ $('stats').innerHTML=[[done.length,'回','フライト'],[nf(h),'時間','飛行時間（距離から推定）'],[aps.length,'','空港'],[new Set(aps.map(a=>AP.get(a[0])?.country).filter(Boolean)).size,'','国・地域'],[nf(Math.max(0,...done.map(km))),'km','いちばん長い便']].map(s=>`<div><b>${s[0]}<small>${s[1]}</small></b>${s[2]}</div>`).join('');
+ let out='',y='';const cy=count(v.map(f=>f.date.slice(0,4)));
+ for(const f of v.slice(0,shown)){const Y=f.date.slice(0,4);if(Y!==y){y=Y;out+=`<h3>${esc(Y)}<span>${cy.find(c=>c[0]===Y)[1]}便</span></h3>`}
+  const[,m,d]=f.date.split('-'),sub=[f.al,f.no,f.cl,f.se,f.ac].filter(Boolean).map(esc).join('・');
+  out+=`<button class="f" data-id="${esc(f.id)}"><span class="d">${m?+m+(d?'/'+ +d:'月'):'—'}</span><span class="r">${esc(f.from)}<i>${esc(nm(f.from))}</i>${PLANE}${esc(f.to)}<i>${esc(nm(f.to))}</i></span><span class="k">${km(f)?nf(km(f))+' km':''}</span><span></span><span class="m">${future(f)?'<span class="plan">予定</span> ':''}${sub}${f.me?(sub?'<br>':'')+esc(f.me):''}</span>${f.ph?.length?`<span class="th">${f.ph.map(p=>`<img data-p="${esc(p)}" alt="写真を見る">`).join('')}</span>`:''}</button>`}
+ $('list').innerHTML=out;$('more').hidden=v.length<=shown;
+ const ph=v.flatMap(f=>(f.ph||[]).map(p=>[p,f])).slice(0,30);$('alb').hidden=!ph.length;$('album').innerHTML=ph.map(([p,f])=>`<button data-p="${esc(p)}" aria-label="${esc(nm(f.from)+'から'+nm(f.to)+'の写真')}"><img data-p="${esc(p)}" alt=""></button>`).join('');loadTh();
+ $('none').hidden=!loaded||v.length>0;$('none').textContent=fl.length?'条件に合うフライトはありません。':'「フライトを追加」から最初の1便を記録してください。たくさんあるときは「まとめて入力」が早いです。';
+ const rk=(t,a,l)=>a.length?`<h2>${t}</h2>`+a.slice(0,6).map(x=>`<div class="rk"><span>${esc(l(x[0]))}</span><b>${x[1]}</b><u style="width:${x[1]/a[0][1]*100}%"></u></div>`).join(''):'';
+ $('rank').innerHTML=rk('よく使う空港',aps,lab)+rk('よく乗る航空会社',count(done.map(f=>f.al)),x=>x)+rk('よく乗る路線',count(done.map(f=>[f.from,f.to].sort().join('–'))),x=>x.split('–').map(nm).join(' – '));
+ if(loaded){$('empty').hidden=fl.length>0;$('empty').textContent='まだ記録がありません。乗った路線がここに線で描かれます。'}
+ $('zoom').hidden=!v.length||$('map').hasAttribute('hidden');$('exp').disabled=!fl.length;draw(done.length?done:v);globeRoutes(done.length?done:v)}
+let mapV=[];
+function draw(v){if(v)mapV=v;const s=$('map'),W=s.clientWidth,H=s.clientHeight;if(!W||!land)return;
+ const P=c=>{const a=AP.get(c);return[a.lon,a.lat]},ok=mapV.filter(f=>AP.has(f.from)&&AP.has(f.to));
+ const rs=count(ok.map(f=>[f.from,f.to].sort().join('-'))),pr=d3.geoNaturalEarth1().rotate([-150,0]);
+ const lines=rs.map(([k,n])=>({n,g:{type:'LineString',coordinates:k.split('-').map(P)}}));
+ const ext=[[Math.min(60,W*.09),118],[W-Math.min(60,W*.09),H-64]];
+ if(world||!ok.length)pr.fitExtent([[8,W<600?100:20],[W-8,H-16]],{type:'Sphere'});
+ else{pr.fitExtent(ext,{type:'GeometryCollection',geometries:lines.map(l=>l.g)});const mx=Math.min(W,H)*4.500;
+  if(!(pr.scale()<mx)){const c=d3.geoCentroid({type:'MultiPoint',coordinates:lines.flatMap(l=>l.g.coordinates)});pr.scale(mx).translate([0,0]);const q=pr(c);pr.translate([W/2-q[0],(H+50)/2-q[1]])}}
+ pr.clipExtent([[-20,-20],[W+20,H+20]]);const path=d3.geoPath(pr).digits(1);
+ const pts=count(ok.flatMap(f=>[f.from,f.to])).map(([c,n])=>({c,n,p:pr(P(c))})),box=[];let t='';
+ for(const o of pts){const[x,y]=o.p;for(const[dx,an]of[[8,'start'],[-8,'end']]){const l=an==='start'?x+dx:x+dx-34,b=[l,y-10,l+34,y+10];if(b[0]<2||b[2]>W-2||box.some(k=>b[0]<k[2]&&b[2]>k[0]&&b[1]<k[3]&&b[3]>k[1]))continue;box.push(b);t+=`<text x="${x+dx}" y="${y+5}" text-anchor="${an}">${esc(o.c)}</text>`;break}}
+ s.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ s.innerHTML=`<path d="${path(land)||''}" fill="var(--land)"/><g fill="none" stroke="var(--rt)" stroke-linecap="round">${lines.map(l=>`<path d="${path(l.g)||''}" stroke-width="${Math.min(4.500,1.300+l.n*.4)}" stroke-opacity=".9"/>`).join('')}</g><g fill="#e0397c" stroke="#fff" stroke-width="1.500">${pts.map(o=>`<circle class="ap" data-c="${esc(o.c)}" cx="${o.p[0]}" cy="${o.p[1]}" r="${Math.min(8,4+o.n*.3)}"><title>${esc(lab(o.c))} ${o.n}回</title></circle>`).join('')}</g><g fill="var(--hi)" stroke="var(--sea)" stroke-width="4" paint-order="stroke" style="font:700 15px var(--num);pointer-events:none">${t}</g>`}
+const ro=new ResizeObserver(()=>draw());ro.observe($('map'));
+$('map').onclick=e=>{const c=e.target.dataset?.c;if(c){$('q').value=$('q').value===c?'':c;shown=100;render()}};
+$('zoom').onclick=()=>{world=!world;$('zoom').textContent=world?'路線に合わせる':'世界全体';draw()};
+$('q').oninput=$('yr').onchange=()=>{shown=100;render()};$('more').onclick=()=>{shown+=100;render()};
+
+// 写真は IndexedDB に保存（長辺1600pxに縮小）
+let idb;const pdb=()=>idb??=new Promise((ok,no)=>{const q=indexedDB.open('flightlog-photos',1);q.onupgradeneeded=()=>q.result.createObjectStore('p',{keyPath:'id'});q.onsuccess=()=>ok(q.result);q.onerror=()=>{idb=null;no(q.error)}});
+const px=async(m,fn)=>{const d=await pdb();return new Promise((ok,no)=>{const t=d.transaction('p',m),q=fn(t.objectStore('p'));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error)})};
+const getPic=id=>px('readonly',o=>o.get(id)),putPic=p=>px('readwrite',o=>o.put({id:p.id,at:Date.now(),blob:p.blob,th:p.th}));
+const thu=new Map;
+const thumb=async id=>{if(!thu.has(id)){const p=await getPic(id).catch(()=>null);if(p&&!thu.has(id))thu.set(id,URL.createObjectURL(p.th))}return thu.get(id)};
+const loadTh=()=>document.querySelectorAll('img[data-p]:not([src])').forEach(async i=>{const u=await thumb(i.dataset.p);if(u)i.src=u});
+async function shrink(file){const u=URL.createObjectURL(file);try{const im=new Image;im.src=u;await im.decode();const mk=(max,q)=>{const k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(Error('blob')),'image/jpeg',q))};return{blob:await mk(1600,.82),th:await mk(280,.8)}}finally{URL.revokeObjectURL(u)}}
+function drawPics(){$('pics').innerHTML=pics.map((p,k)=>`<div><img data-p="${esc(p.id)}" alt="写真${k+1}"><button type="button" data-k="${k}" aria-label="写真${k+1}を外す">×</button></div>`).join('')+(pics.length<10?'<button type="button" id="pa">写真を追加</button>':'');loadTh()}
+$('pics').onclick=e=>{if(e.target.id==='pa')$('pf').click();else if(e.target.dataset.k){pics.splice(+e.target.dataset.k,1);drawPics()}};
+$('pf').onchange=async()=>{const fs=[...$('pf').files],mine=pics;$('pf').value='';let bad=0;$('save').disabled=$('next').disabled=true;if($('pa'))$('pa').textContent='読み込み中…';
+ for(const f of fs){if(mine.length>=10)break;try{const p={id:uid(),...await shrink(f)};thu.set(p.id,URL.createObjectURL(p.th));mine.push(p)}catch{bad++}}
+ $('save').disabled=$('next').disabled=false;if(pics===mine)drawPics();$('msg').textContent=bad?`${bad}枚は読み込めない形式でした。`:''};
+let vurl=[];async function viewPic(id){const f=fl.find(x=>x.ph?.includes(id));if(!f)return;const ps=(await Promise.all(f.ph.map(p=>getPic(p).catch(()=>null)))).filter(Boolean);if(!ps.length)return toast('写真を開けませんでした');
+ vurl=ps.map(p=>URL.createObjectURL(p.blob));$('vs').innerHTML=vurl.map((u,k)=>`<figure><img src="${u}" alt="写真${k+1}"><figcaption>${esc(nm(f.from)+' → '+nm(f.to)+'　'+f.date.replace(/-/g,'/'))}</figcaption></figure>`).join('');$('vp').hidden=$('vn').hidden=ps.length<2;$('view').showModal();$('vs').scrollLeft=ps.findIndex(p=>p.id===id)*$('vs').clientWidth}
+const step=n=>$('vs').scrollBy({left:n*$('vs').clientWidth,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+$('vp').onclick=()=>step(-1);$('vn').onclick=()=>step(1);$('view').onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();step(e.key==='ArrowLeft'?-1:1)}};
+$('view').onclose=()=>{vurl.forEach(u=>URL.revokeObjectURL(u));vurl=[];$('vs').innerHTML=''};
+$('album').onclick=e=>{const b=e.target.closest('[data-p]');if(b)viewPic(b.dataset.p)};
+
+// 地球と飛行機
+let gland=null,groute=null,gpts=null,lam=-138,phi=-28,th=2.500,drag=null,seen=true;const G=$('globe'),still=matchMedia('(prefers-reduced-motion:reduce)');
+const HE='M0 3C-6-3-3-8 0-4 3-8 6-3 0 3z',CL='M-26 8a9 9 0 0 1 3-17 13 13 0 0 1 24-4 11 11 0 0 1 18 9 7 7 0 0 1 1 12z';
+G.innerHTML=`<g id="gc" fill="#fff" opacity=".6"></g><g id="gb"></g><circle id="gs" fill="var(--oc)"/><path id="gd" fill="var(--gl)"/><path id="gr" fill="none" stroke="#c2185f" stroke-width="2" stroke-linecap="round"/><path id="gp" fill="#c2185f" stroke="#fff" stroke-width="1.500"/><circle id="gh" fill="none" stroke="#fff" stroke-width="5"/><g id="gf"></g>`;
+$('gb').innerHTML='<path id="ob" fill="none" stroke="var(--hi)" stroke-opacity=".3" stroke-width="2" stroke-dasharray="2 8" stroke-linecap="round"/>';
+$('gf').innerHTML='<path id="of" fill="none" stroke="#f0508c" stroke-width="2.500" stroke-dasharray="2 8" stroke-linecap="round"/>'+[1,2,3,4,5].map(()=>`<path class="he" d="${HE}" fill="#f0508c"/>`).join('')+`<g id="pl">${BODY}</g>`;
+const hearts=[...G.querySelectorAll('.he')],pj=d3.geoOrthographic().clipAngle(90),gpath=d3.geoPath(pj).digits(1).pointRadius(3.500);
+function globeRoutes(v){const P=c=>{const a=AP.get(c);return[a.lon,a.lat]},ok=v.filter(f=>AP.has(f.from)&&AP.has(f.to));
+ groute={type:'MultiLineString',coordinates:[...new Set(ok.map(f=>[f.from,f.to].sort().join('-')))].map(k=>k.split('-').map(P))};gpts={type:'MultiPoint',coordinates:[...new Set(ok.flatMap(f=>[f.from,f.to]))].map(P)};globe()}
+function globe(){const W=G.clientWidth,H=G.clientHeight;if(!W)return;const R=Math.min(W*.275,H*.29),cx=W/2,cy=H*.565,tilt=-.3,rx=R*1.480,ry=R*.5;
+ const at=t=>{const x=rx*Math.cos(t),y=ry*Math.sin(t);return[cx+x*Math.cos(tilt)-y*Math.sin(tilt),cy+x*Math.sin(tilt)+y*Math.cos(tilt)]};
+ pj.translate([cx,cy]).scale(R).rotate([lam,phi]);for(const i of['gs','gh']){$(i).setAttribute('cx',cx);$(i).setAttribute('cy',cy);$(i).setAttribute('r',i==='gs'?R:R+2)}
+ $('gd').setAttribute('d',gland&&gpath(gland)||'');$('gr').setAttribute('d',groute&&gpath(groute)||'');$('gp').setAttribute('d',gpts&&gpath(gpts)||'');
+ const arc=(a,b)=>'M'+Array.from({length:41},(_,i)=>at(a+(b-a)*i/40).map(n=>n.toFixed(1)).join()).join('L');$('of').setAttribute('d',arc(0,Math.PI));$('ob').setAttribute('d',arc(Math.PI,2*Math.PI));
+ const put=(el,t,fn)=>{const g=Math.sin(t)>=0?$('gf'):$('gb');if(el.parentNode!==g)g.appendChild(el);el.setAttribute('transform',fn(at(t),Math.sin(t)))};
+ hearts.forEach((h,k)=>put(h,th+.24+k*.13,([x,y],s)=>`translate(${x} ${y}) scale(${(1.500-k*.22)*(1+s*.2)})`));
+ put($('pl'),th,([x,y],s)=>{const z=R/118*(1+s*.25),f=Math.max(.2,Math.min(1,Math.abs(s)*3))*(s<0?-1:1);return`translate(${x} ${y}) rotate(${tilt*57.3*Math.min(1,Math.abs(s)*2)}) scale(${z*f} ${z}) translate(-38 -26)`});
+ const d=performance.now()/1000;$('gc').innerHTML=[[.1,.38,1],[.9,.3,1.200],[.12,.84,1.300],[.74,.88,.9]].map(([x,y,k],i)=>`<path d="${CL}" transform="translate(${W*x+(still.matches?0:Math.sin(d/4+i)*10)} ${H*y}) scale(${k*Math.min(1.500,W/500+.3)})"/>`).join('')}
+let lt=0;function tick(t){requestAnimationFrame(tick);const dt=t-lt;if(dt<30)return;lt=t;if(still.matches||!seen||document.hidden||G.hasAttribute('hidden'))return;const s=Math.min(dt,100)/1000;th=(th-s*.75+2*Math.PI)%(2*Math.PI);if(!drag)lam+=s*7;globe()}
+requestAnimationFrame(tick);
+const io=new IntersectionObserver(e=>seen=e[0].isIntersecting);io.observe(G);const go=new ResizeObserver(()=>globe());go.observe(G);
+G.onpointerdown=e=>{drag=[e.clientX,e.clientY,lam,phi];G.setPointerCapture(e.pointerId)};G.onpointermove=e=>{if(!drag)return;lam=drag[2]+(e.clientX-drag[0])*.4;phi=Math.max(-70,Math.min(70,drag[3]-(e.clientY-drag[1])*.4));globe()};G.onpointerup=G.onpointercancel=()=>drag=null;
+$('mode').onclick=()=>{const m=$('map').hasAttribute('hidden');$('map').toggleAttribute('hidden',!m);G.toggleAttribute('hidden',m);$('mode').textContent=m?'地球で見る':'地図で見る';render();globe()};
+
+let tt;function toast(t,b,fn){clearTimeout(tt);$('toast').hidden=false;$('toast').firstElementChild.textContent=t;const k=$('toast').lastElementChild;k.hidden=!b;k.textContent=b||'';k.onclick=()=>{$('toast').hidden=true;fn?.()};tt=setTimeout(()=>$('toast').hidden=true,8000)}
+const err=e=>'この端末に保存できませんでした。空き容量と、プライベートブラウズになっていないかを確認してください。';
+const IDS=['y','mo','da','fr','to','no','al','cl','se','ac','me'];
+const vals=()=>Object.fromEntries(IDS.map(i=>[i,$(i).value]));
+const fill=o=>IDS.forEach(i=>$(i).value=o[i]??'');
+function open(f,id){edit=id||null;autoAl='';$('msg').textContent='';$('dt').textContent=id?'フライトを編集':'フライトを追加';$('del').hidden=!id;$('next').hidden=!!id;fill(f);pics=(f.ph||[]).map(id=>({id}));drawPics();if(!$('dlg').open)$('dlg').showModal()}
+const toForm=f=>{const[y,m,d]=f.date.split('-');return{...f,y,mo:m?+m:'',da:d?+d:'',fr:lab(f.from),to:lab(f.to)}};
+$('add').onclick=()=>{const d=new Date;open({y:d.getFullYear(),mo:d.getMonth()+1,da:d.getDate()})};
+$('list').onclick=e=>{if(e.target.dataset.p)return viewPic(e.target.dataset.p);const b=e.target.closest('.f');if(b){const f=fl.find(x=>x.id===b.dataset.id);if(f)open(toForm(f),f.id)}};
+document.querySelectorAll('.x').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+function mkDate(y,m,d){y=String(y).normalize('NFKC').trim();if(!/^(19|20)\d\d$/.test(y))return null;if(!m)return d?null:y;m=+m;if(m<1||m>12)return null;if(!d)return y+'-'+p2(m);d=+d;const t=new Date(+y,m-1,d);return t.getMonth()===m-1&&t.getDate()===d?`${y}-${p2(m)}-${p2(d)}`:null}
+const alOf=n=>AL[n.slice(0,2)]||'';
+$('no').oninput=()=>{const a=alOf($('no').value.normalize('NFKC').trim().toUpperCase());if(a&&(!$('al').value||$('al').value===autoAl)){$('al').value=a;autoAl=a}};
+async function save(next){if(busy)return;const v=vals(),date=mkDate(v.y,v.mo,v.da),from=resolve(v.fr),to=resolve(v.to);
+ const m=!date?'日付を確認してください。日を入れるときは月も必要です。':!from?'出発空港を候補から選んでください。':!to?'到着空港を候補から選んでください。':from===to?'出発と到着が同じ空港になっています。':'';
+ $('msg').textContent=m;if(m)return;
+ const f={date,from,to,no:v.no.normalize('NFKC').trim().toUpperCase(),al:v.al.trim(),cl:v.cl,se:v.se.trim().toUpperCase(),ac:v.ac.trim(),me:v.me.trim(),ph:pics.map(p=>p.id)};
+ busy=true;$('save').disabled=$('next').disabled=true;
+ try{const isNew=!edit;for(const p of pics)if(p.blob){await putPic(p);delete p.blob}await(edit?col.doc(edit):col.doc()).set(f);
+  if(next){open({y:v.y,mo:v.mo,da:v.da,fr:lab(to),al:f.al,cl:f.cl});toast('保存しました');$('to').focus()}
+  else{$('dlg').close();toast('保存しました',isNew?'帰りの便も追加':'',()=>open({...toForm({...f,from:to,to:from}),no:'',se:'',me:'',ph:[]}))}
+ }catch(e){$('msg').textContent=err(e)}
+ busy=false;$('save').disabled=$('next').disabled=false}
+$('fm').onsubmit=e=>{e.preventDefault();save()};$('next').onclick=()=>save(true);
+$('del').onclick=async()=>{const f=fl.find(x=>x.id===edit);if(!f||busy)return;busy=true;const{id,...b}=f;try{await col.doc(id).delete();$('dlg').close();toast('削除しました','元に戻す',()=>col.doc(id).set(b).catch(e=>toast(err(e))))}catch(e){$('msg').textContent=err(e)}busy=false};
+
+for(const i of['fr','to']){const inp=$(i),box=inp.nextElementSibling;let hit=[],at=0;
+ const hide=()=>{box.hidden=true;inp.setAttribute('aria-expanded','false')};
+ const show=()=>{hit=find(inp.value);at=0;if(!hit.length)return hide();box.innerHTML=hit.map((a,k)=>`<div role="option" aria-selected="${!k}" data-k="${k}"><b>${esc(a.code)}</b>${esc(nm(a.code))}<small>${esc(a.name)}・${esc(ctry(a.country))}</small></div>`).join('');box.hidden=false;inp.setAttribute('aria-expanded','true')};
+ const pick=k=>{inp.value=lab(hit[k].code);hide()};
+ inp.oninput=show;inp.onfocus=()=>inp.select();inp.onblur=()=>{hide();const c=resolve(inp.value);if(c)inp.value=lab(c)};
+ box.onpointerdown=e=>e.preventDefault();box.onclick=e=>{e.preventDefault();const d=e.target.closest('[data-k]');if(d)pick(+d.dataset.k)};
+ inp.onkeydown=e=>{if(box.hidden||e.isComposing)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();at=(at+(e.key==='ArrowDown'?1:-1)+hit.length)%hit.length;[...box.children].forEach((d,k)=>d.setAttribute('aria-selected',k===at));box.children[at].scrollIntoView({block:'nearest'})}else if(e.key==='Enter'){e.preventDefault();pick(at)}else if(e.key==='Escape'){e.preventDefault();hide()}}}
+
+function rows(t){const R=[];let r=[],c='',q=false;const tab=t.includes('\t');for(let i=0;i<t.length;i++){const h=t[i];if(q){if(h==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=h}else if(h==='"'&&!c.trim()){q=true;c=''}else if(h==='\t'||(!tab&&(h===','||h==='、'||h==='，'))){r.push(c.trim());c=''}else if(h==='\n'){r.push(c.trim());R.push(r);r=[];c=''}else if(h!=='\r')c+=h}r.push(c.trim());R.push(r);return R}
+$('imp').onclick=()=>{$('imsg').textContent='';$('idlg').showModal()};
+$('ifm').onsubmit=async e=>{e.preventDefault();if(busy)return;const good=[],bad=[],left=[];let dup=0;const key=f=>[f.date,f.from,f.to,f.no].join(),seen=new Set(fl.map(key));
+ rows($('itxt').value.replace(/^\ufeff/,'')).forEach((r,i)=>{if(!r.some(Boolean)||r[0]==='日付')return;
+  const m=(r[0]||'').normalize('NFKC').match(/^(\d{4})(?:[-\/.年](\d{1,2})(?:[-\/.月](\d{1,2})日?|月)?|年)?$/),date=m&&mkDate(m[1],m[2],m[3]),from=resolve(r[1]),to=resolve(r[2]);
+  const w=!date?'日付':!from?'出発空港':!to?'到着空港':from===to?'空港':'';if(w){bad.push(`${i+1}行目：${w}を読み取れません`);left.push(r);return}
+  const no=(r[3]||'').normalize('NFKC').toUpperCase(),f={date,from,to,no,al:r[4]||alOf(no),cl:r[5]||'',se:r[6]||'',ac:r[7]||'',me:r.slice(8).join(', ')};
+  if(seen.has(key(f))){dup++;return}seen.add(key(f));good.push(f)});
+ if(!good.length&&!bad.length){$('imsg').textContent=dup?'すべて記録済みの便です。':'フライトを入力してください。';return}
+ busy=true;$('igo').disabled=true;let n=0;try{for(const f of good){await col.doc().set(f);n++;$('igo').textContent=`${n} / ${good.length}`}
+  if(bad.length){$('itxt').value=left.map(line).join('\n');$('imsg').textContent=`${n}便を追加しました。残りを直してください。\n`+bad.slice(0,8).join('\n')}else{$('itxt').value='';$('idlg').close();toast(`${n}便を追加しました`+(dup?`（記録済みの${dup}便は除外）`:''))}
+ }catch(x){$('imsg').textContent=`${n}便を追加したところで止まりました。${err(x)} もう一度押すと続きから追加します。`}
+ busy=false;$('igo').disabled=false;$('igo').textContent='追加する'};
+const line=r=>r.map(x=>/[",、，\n\t]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x).join(',');
+
+render();
+
+const get=u=>fetch(u).then(r=>{if(!r.ok)throw Error(u);return r});
+const apReady=get('airports.csv').then(r=>r.text()).then(t=>{for(const l of t.trim().split('\n').slice(1)){const[code,ja,name,city,country,lat,lon,keys,rank]=l.split(',');AP.set(code,{code,ja,name,city,country,lat:+lat,lon:+lon,keys,rank:+rank,s:norm([ja,keys,city,name,code].join(' '))})}render()});
+apReady.catch(()=>$('note').textContent='空港データを読み込めませんでした。ページを開き直してください。');
+get('land-110m.json').then(r=>r.json()).then(t=>{gland=topojson.feature(t,t.objects.land);globe()}).catch(()=>{});
+get('land-50m.json').then(r=>r.json()).then(t=>{land=topojson.feature(t,t.objects.land);draw()}).catch(()=>{});
+const KEY='flightlog-v1';let db={flights:{},set:{}};
+const okF=f=>f&&typeof f==='object'&&/^\d{4}(-\d\d){0,2}$/.test(f.date)&&/^[A-Z0-9]{3}$/.test(f.from)&&/^[A-Z0-9]{3}$/.test(f.to);
+const clean=f=>Object.fromEntries(['date','from','to','no','al','cl','se','ac','me'].map(k=>[k,String(f[k]??'').slice(0,2000)]).concat([['ph',(Array.isArray(f.ph)?f.ph:[]).filter(x=>/^[a-z0-9]+$/.test(x)).slice(0,10)]]));
+const readDb=()=>{const t=localStorage.getItem(KEY);if(t){const j=JSON.parse(t);db={flights:j.flights||{},set:j.set||{}}}};
+const show=()=>{fl=Object.entries(db.flights).filter(([,f])=>okF(f)).map(([id,f])=>({...f,id})).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);
+ const n=db.set.name;$('ttl').textContent=document.title=n?n+'のフライトログ':'フライトログ';document.documentElement.dataset.c=db.set.color||'';render()};
+const commit=fn=>{readDb();const old=JSON.stringify(db);fn(db);try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){db=JSON.parse(old);throw e}show()};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,9);
+col={doc:(id=uid())=>({set:async f=>commit(d=>{d.flights[id]=clean(f)}),delete:async()=>commit(d=>{delete d.flights[id]})})};
+const gift=()=>{if(!db.set.msg)return;$('gm').textContent=db.set.msg;$('gift').showModal()};
+async function out(name,text,type){const file=new File([].concat(text),name,{type});
+ if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]});return true}catch(e){if(e.name==='AbortError')return false;if(e.name==='NotAllowedError')return'again'}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);return true}
+const last=()=>$('last').textContent=db.set.bk?'最後のバックアップ：'+db.set.bk:'まだバックアップしていません。';
+$('set').onclick=()=>{$('sn').value=db.set.name||'';$('sc').value=db.set.color||'';$('sm').value=db.set.msg||'';ready=null;$('bk').textContent='バックアップを保存';$('smsg').textContent='';last();$('sdlg').showModal()};
+const saveSet=()=>commit(d=>Object.assign(d.set,{name:$('sn').value.trim(),color:$('sc').value,msg:$('sm').value.trim()}));
+$('sfm').onsubmit=e=>{e.preventDefault();try{saveSet();$('sdlg').close();toast('設定を保存しました')}catch(x){$('smsg').textContent=err(x)}};
+$('pv').onclick=()=>{try{saveSet();if(db.set.msg)gift();else $('smsg').textContent='メッセージを入力してください。'}catch(x){$('smsg').textContent=err(x)}};
+const b64=b=>new Promise((ok,no)=>{const r=new FileReader;r.onload=()=>ok(r.result);r.onerror=()=>no(r.error);r.readAsDataURL(b)});
+const unb=u=>{const m=/^data:image\/jpeg;base64,([A-Za-z0-9+\/=]+)$/.exec(u);if(!m)throw Error('photo');return new Blob([Uint8Array.from(atob(m[1]),c=>c.charCodeAt(0))],{type:'image/jpeg'})};
+let ready=null;$('sfm').oninput=()=>{ready=null;$('bk').textContent='バックアップを保存'};
+$('bk').onclick=async()=>{if($('bk').disabled)return;$('bk').disabled=true;try{
+ if(!ready){saveSet();const{bk,...set}=db.set;$('smsg').textContent='写真をまとめています…';const parts=[JSON.stringify({app:'flightlog',v:2,set,flights:db.flights}).slice(0,-1)+',"photos":['];let n=0,lost=0;
+  for(const id of new Set(Object.values(db.flights).flatMap(f=>f.ph||[]))){const p=await getPic(id);if(!p){lost++;continue}parts.push(new Blob([(n++?',':'')+JSON.stringify({id,b:await b64(p.blob),t:await b64(p.th)})]))}parts.push(']}');ready={parts,n,lost}}
+ const{parts,n,lost}=ready,ok=await out('flightlog-'+today()+'.json',parts,'application/json');
+ if(ok==='again'){$('bk').textContent='準備できました。押して保存';$('smsg').textContent='もう一度ボタンを押すと保存先を選べます。'}
+ else{ready=null;$('bk').textContent='バックアップを保存';if(ok){commit(d=>{d.set.bk=today()});last()}$('smsg').textContent=ok?`バックアップを書き出しました（写真${n}枚）。`+(lost?`${lost}枚は見つかりませんでした。`:''):'保存を取り消しました。'}
+ }catch(x){ready=null;$('smsg').textContent=err(x)}$('bk').disabled=false};
+$('exp').onclick=()=>out('flights-'+today()+'.csv','\ufeff日付,出発,到着,便名,航空会社,クラス,座席,機材,メモ\n'+fl.map(f=>line([f.date,f.from,f.to,f.no,f.al,f.cl,f.se,f.ac,f.me].map(x=>x||''))).join('\n'),'text/csv');
+$('rs').onclick=()=>$('file').click();
+$('file').onchange=async()=>{const f=$('file').files[0];$('file').value='';if(!f)return;let j;try{j=JSON.parse(await f.text())}catch{}
+ if(j?.app!=='flightlog'||!j.flights){$('smsg').textContent='このアプリのバックアップファイルではないようです。';return}
+ const add=Object.entries(j.flights).filter(([id,x])=>/^[a-z0-9]+$/.test(id)&&okF(x));
+ $('smsg').textContent='読み込んでいます…';try{let bad=0;for(const p of Array.isArray(j.photos)?j.photos:[]){if(!/^[a-z0-9]+$/.test(p?.id))continue;let q;try{q={id:p.id,blob:unb(p.b),th:unb(p.t)}}catch{bad++;continue}await putPic(q)}
+ commit(d=>{for(const[id,x]of add)d.flights[id]=clean(x);const t=j.set||{};d.set.name=String(t.name||d.set.name||'').slice(0,20);d.set.color=String(t.color||d.set.color||'');d.set.msg=String(t.msg||d.set.msg||'').slice(0,500)});$('sdlg').close();toast(`${add.length}便を読み込みました`+(bad?`（写真${bad}枚は読めませんでした）`:''));gift()}catch(x){$('smsg').textContent=err(x)}};
+try{readDb();loaded=true;$('add').disabled=$('imp').disabled=false}catch{$('empty').textContent='';$('note').textContent='この端末の記録を読み込めませんでした。プライベートブラウズになっていないか確認してください。'}
+show();addEventListener('storage',e=>{if(e.key===KEY){readDb();show()}});
+apReady.then(()=>{$('note').textContent=''},()=>{$('add').disabled=$('imp').disabled=true});
+// どの便からも外れて1日以上たった写真を片づける
+if(loaded&&fl.length)px('readonly',o=>o.getAllKeys()).then(async ks=>{const use=new Set(fl.flatMap(f=>f.ph||[]));for(const k of ks)if(!use.has(k)){const p=await getPic(k);if(p&&Date.now()-p.at>864e5)await px('readwrite',o=>o.delete(k))}}).catch(()=>{});
+navigator.storage?.persist?.().catch(()=>{});
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}</script></body></html>
