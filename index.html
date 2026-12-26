@@ -91,7 +91,7 @@ dialog form h3{grid-column:1/-1;font:800 17px "M PLUS Rounded 1c",sans-serif;pad
 <main class="w">
 <div class="stats" id="stats"></div>
 <p id="note" role="status"></p>
-<div class="bar"><input id="q" type="search" aria-label="検索" placeholder="空港、航空会社、便名、メモで検索"><select id="yr" aria-label="年"><option value="">すべての年</option></select><button id="imp" disabled>まとめて入力</button><button id="set">設定・バックアップ</button></div>
+<div class="bar"><input id="q" type="search" aria-label="検索" placeholder="空港、航空会社、便名、メモで検索"><select id="yr" aria-label="年"><option value="">すべての年</option></select><button id="shot" disabled>スクショから追加</button><button id="imp" disabled>まとめて入力</button><input type="file" id="sf" accept="image/*" multiple hidden><button id="set">設定・バックアップ</button></div>
 <section id="alb" hidden><h2>思い出の写真</h2><div id="album"></div></section>
 <div id="cols"><section><div id="list"></div><p id="none" hidden></p><button id="more" hidden>さらに表示</button></section><aside id="rank"></aside></div>
 </main>
@@ -114,7 +114,7 @@ dialog form h3{grid-column:1/-1;font:800 17px "M PLUS Rounded 1c",sans-serif;pad
 <dialog id="idlg" aria-labelledby="it"><form id="ifm"><h2 id="it">まとめて入力</h2>
 <p class="hint">1行に1便、「日付, 出発, 到着」の順に書いてください。続けて「便名, 航空会社, クラス, 座席, 機材, メモ」も書けます。空港は3文字コードか日本語名。日付は年だけでも大丈夫です。このアプリで保存したCSVも貼り付けられます。</p>
 <label class="all">フライト<textarea id="itxt" placeholder="2024-03-12, HND, CTS, NH61&#10;2023-08, 成田, ホノルル&#10;2019, 関西, ICN"></textarea></label>
-<p id="imsg" role="alert"></p><div class="act"><button type="button" class="x">閉じる</button><button class="main" id="igo">追加する</button></div></form></dialog>
+<p id="ihint" class="hint" role="status"></p><p id="imsg" role="alert"></p><div class="act"><button type="button" class="x">閉じる</button><button class="main" id="igo">追加する</button></div></form></dialog>
 <dialog id="sdlg" aria-labelledby="st"><form id="sfm"><h2 id="st">設定・バックアップ</h2>
 <label>名前<input id="sn" maxlength="20" placeholder="例：はな"></label><label>色<select id="sc"><option value="">ピンク</option><option value="blue">ブルー</option><option value="violet">バイオレット</option><option value="teal">ティール</option></select></label>
 <label class="all">メッセージ<textarea id="sm" maxlength="500" placeholder="バックアップを読み込んだときに、いちばん最初に表示されます"></textarea></label>
@@ -215,6 +215,40 @@ $('vp').onclick=()=>step(-1);$('vn').onclick=()=>step(1);$('view').onkeydown=e=>
 $('view').onclose=()=>{vurl.forEach(u=>URL.revokeObjectURL(u));vurl=[];$('vs').innerHTML=''};
 $('album').onclick=e=>{const b=e.target.closest('[data-p]');if(b)viewPic(b.dataset.p)};
 
+// スクショの読み取り（この端末の中だけで処理し、画像は送信も保存もしない）
+let ocrW=null;const ocr=()=>ocrW??=(async()=>{if(!window.Tesseract)await new Promise((ok,no)=>{const e=document.createElement('script');e.src='ocr/tesseract.min.js';e.onload=ok;e.onerror=()=>{e.remove();no(Error('load'))};document.head.append(e)});
+ const u=new URL('ocr/',location.href).href;return Tesseract.createWorker(['jpn','eng'],1,{workerPath:u+'worker.min.js',corePath:u+'tesseract-core-simd-lstm.wasm.js',langPath:u.slice(0,-1),workerBlobURL:false,cacheMethod:'none'})})().catch(e=>{ocrW=null;throw e});
+async function ocrImg(file){const u=URL.createObjectURL(file);try{const im=new Image;im.src=u;await im.decode();const k=Math.min(3,Math.max(1,1500/im.naturalWidth),Math.sqrt(9e6/(im.naturalWidth*im.naturalHeight))),c=document.createElement('canvas');c.width=im.naturalWidth*k;c.height=im.naturalHeight*k;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);return c}finally{URL.revokeObjectURL(u)}}
+const MON='jan feb mar apr may jun jul aug sep oct nov dec'.split(' '),ALN={ANA:'NH',JAL:'JL'};
+const NOTAP=new Set('THE AND FOR YOU ALL NEW DAY SEP OCT NOV DEC JAN FEB MAR APR MAY JUN JUL AUG SUN MON TUE WED THU FRI SAT JAL ANA JPY USD VIA PNR APP PDF WEB AIR NON OFF OUT GET SET TAX FEE ETA ETD STA STD SEQ NRC PAX KGS LTE VIP QRC BAG'.split(' '));
+const CITY={'東京':'HND','大阪':'ITM','札幌':'CTS','沖縄':'OKA','名古屋':'NGO','ソウル':'ICN','台北':'TPE','上海':'PVG','北京':'PEK','バンコク':'BKK','ロンドン':'LHR','パリ':'CDG','ニューヨーク':'JFK'};
+function parseShot(t){t=t.normalize('NFKC').replace(/([\u3040-\u30ff\u4e00-\u9fff々])[ ]+(?=[\u3040-\u30ff\u4e00-\u9fff々])/g,'$1').replace(/(\d) ?([年月日]) ?/g,'$1$2');
+ const E=[],used=[],free=(a,b)=>!used.some(u=>a<u[1]&&b>u[0]),hit=(re,k,fn)=>{for(const m of t.matchAll(re)){const a=m.index,b=a+m[0].length;if(!free(a,b))continue;const v=fn(m);if(v){used.push([a,b]);E.push({k,v,at:a,end:b})}}};
+ const now=new Date,ny=now.getFullYear(),Y=y=>+y>=1950&&+y<=ny+2;let guess=false;
+ hit(/((?:19|20)\d\d) ?[年\/.\-] ?(\d{1,2}) ?[月\/.\-] ?(\d{1,2})日?/g,'d',m=>Y(m[1])&&mkDate(m[1],m[2],m[3]));
+ hit(/(\d{1,2}) ?([A-Za-z]{3})[a-z]*\.?,? ?((?:19|20)?\d\d)(?![\d:])/g,'d',m=>{const i=MON.indexOf(m[2].toLowerCase()),y=m[3].length===2?'20'+m[3]:m[3];return i>=0&&Y(y)&&mkDate(y,i+1,m[1])});
+ hit(/([A-Za-z]{3})[a-z]*\.? (\d{1,2}),? ((?:19|20)\d\d)/g,'d',m=>{const i=MON.indexOf(m[1].toLowerCase());return i>=0&&Y(m[3])&&mkDate(m[3],i+1,m[2])});
+ const md=(a,b)=>{const ys=E.filter(e=>e.k==='d').map(e=>e.v.slice(0,4)),hy=t.match(/((?:19|20)\d\d)年/);let y=ys[0]||(hy&&Y(hy[1])?hy[1]:'');if(!y){guess=true;y=String(ny);const d=mkDate(y,a,b);if(d&&d>today())y=String(ny-1)}return mkDate(y,a,b)};
+ hit(/(\d{1,2})月(\d{1,2})日/g,'d',m=>md(m[1],m[2]));hit(/(\d{1,2}) ?(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\b/gi,'d',m=>md(MON.indexOf(m[2].toLowerCase())+1,m[1]));hit(/(?<![\d\/])(\d{1,2})\/(\d{1,2})(?![\d\/])/g,'d',m=>md(m[1],m[2]));
+ hit(/\b(ANA|JAL|[A-Z]{2}|[A-Z]\d|\d[A-Z]) ?0{0,3}([1-9]\d{0,3})(?![\d:%])/g,'n',m=>{const c=ALN[m[1]]||m[1];return AL[c]&&c+m[2]});
+ hit(/(?<![A-Za-z])[A-Z]{3}(?![A-Za-z])/g,'a',m=>!NOTAP.has(m[0])&&(AP.get(m[0])?.rank||0)>=2&&m[0]);
+ const names=[];for(const a of AP.values())if(a.ja){names.push([a.ja,a.code,0]);if(a.ja.includes('・'))names.push([a.ja.split('・')[1],a.code,0])}for(const k in CITY)names.push([k,CITY[k],1]);
+ names.filter(n=>n[0].length>1&&/[^\x00-\x7f]/.test(n[0])).sort((a,b)=>b[0].length-a[0].length||a[2]-b[2]).forEach(([w,c,g])=>{for(let i=t.indexOf(w);i>=0;i=t.indexOf(w,i+w.length))if(free(i,i+w.length)){used.push([i,i+w.length]);E.push({k:'a',v:c,at:i,end:i+w.length,g})}});
+ E.sort((a,b)=>a.at-b.at);let A=E.filter(e=>e.k==='a');const near=(a,b)=>a&&b&&/^[^\n→]{0,4}$/.test(t.slice(a.end,b.at));
+ A=A.filter((e,i)=>!(e.g&&((near(e,A[i+1])&&!A[i+1].g)||(near(A[i-1],e)&&!A[i-1].g))));A=A.filter((e,i)=>!i||e.v!==A[i-1].v||E.some(x=>x.k==='n'&&x.at>A[i-1].at&&x.at<e.at));
+ const P=[];for(let i=0;i+1<A.length;){if(A[i].v===A[i+1].v){i++;continue}const p={from:A[i].v,to:A[i+1].v,at:A[i].at,end:A[i+1].end},q=P.at(-1);i+=2;if(q&&q.from===p.from&&q.to===p.to&&!E.some(x=>x.k!=='a'&&x.at>q.end&&x.at<p.at&&x.k==='d'))q.end=p.end;else P.push(p)}
+ const N=E.filter(e=>e.k==='n').filter((e,i,a)=>!i||e.v!==a[i-1].v),D=E.filter(e=>e.k==='d'),dist=(e,p)=>e.at<p.at?p.at-e.end:Math.max(0,e.at-p.end);
+ const near1=(L,p)=>L.length?L.reduce((a,b)=>dist(b,p)<dist(a,p)?b:a).v:'';
+ const DD=D.filter((e,i)=>!i||e.v!==D[i-1].v);
+ return{guess,rows:P.map((p,i)=>({date:DD.length===P.length?DD[i].v:D.filter(d=>d.at<=p.at).at(-1)?.v||near1(D,p),from:p.from,to:p.to,no:N.length===P.length?N[i].v:near1(N,p)}))}}
+$('shot').onclick=()=>$('sf').click();
+$('sf').onchange=async()=>{const fs=[...$('sf').files].slice(0,20);$('sf').value='';if(!fs.length||busy)return;busy=true;$('igo').disabled=true;$('imsg').textContent='';const got=[];let none=0,guess=false;if(!$('idlg').open)$('idlg').showModal();
+ try{$('ihint').textContent='読み取りの準備をしています…（はじめの1回は約10MBをダウンロードします）';const w=await ocr();
+  for(const[i,f]of fs.entries()){$('ihint').textContent=`読み取っています… ${i+1} / ${fs.length}枚`;let r;try{const c=await ocrImg(f);r=parseShot((await w.recognize(c)).data.text)}catch{none++;continue}if(!r.rows.length)none++;guess||=r.guess;got.push(...r.rows)}
+  const L=[...new Set(got.map(f=>line([f.date,f.from,f.to,f.no])))];if(L.length)$('itxt').value=[$('itxt').value.trim(),...L].filter(Boolean).join('\n');
+  $('ihint').textContent=(L.length?`${L.length}便を読み取りました。読み間違いがあるので、日付・空港・便名を確かめてから「追加する」を押してください。`+(guess?'年が写っていない便は、年を推測しています。':'')+(L.some(l=>l[0]===',')?'日付が空の行は、行の先頭に書き足してください。':''):'')+(none?`${none}枚からは便を見つけられませんでした。日付と空港がはっきり写った画像で試してください。`:'');
+ }catch{$('ihint').textContent='読み取りの準備ができませんでした。はじめの1回はネットにつながった状態で試してください。'}busy=false;$('igo').disabled=false};
+
 // 地球と飛行機
 let gland=null,groute=null,gpts=null,lam=-138,phi=-28,th=2.500,drag=null,seen=true;const G=$('globe'),still=matchMedia('(prefers-reduced-motion:reduce)');
 const HE='M0 3C-6-3-3-8 0-4 3-8 6-3 0 3z',CL='M-26 8a9 9 0 0 1 3-17 13 13 0 0 1 24-4 11 11 0 0 1 18 9 7 7 0 0 1 1 12z';
@@ -274,7 +308,7 @@ for(const i of['fr','to']){const inp=$(i),box=inp.nextElementSibling;let hit=[],
  inp.onkeydown=e=>{if(box.hidden||e.isComposing)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();at=(at+(e.key==='ArrowDown'?1:-1)+hit.length)%hit.length;[...box.children].forEach((d,k)=>d.setAttribute('aria-selected',k===at));box.children[at].scrollIntoView({block:'nearest'})}else if(e.key==='Enter'){e.preventDefault();pick(at)}else if(e.key==='Escape'){e.preventDefault();hide()}}}
 
 function rows(t){const R=[];let r=[],c='',q=false;const tab=t.includes('\t');for(let i=0;i<t.length;i++){const h=t[i];if(q){if(h==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=h}else if(h==='"'&&!c.trim()){q=true;c=''}else if(h==='\t'||(!tab&&(h===','||h==='、'||h==='，'))){r.push(c.trim());c=''}else if(h==='\n'){r.push(c.trim());R.push(r);r=[];c=''}else if(h!=='\r')c+=h}r.push(c.trim());R.push(r);return R}
-$('imp').onclick=()=>{$('imsg').textContent='';$('idlg').showModal()};
+$('imp').onclick=()=>{$('ihint').textContent='';$('imsg').textContent='';$('idlg').showModal()};
 $('ifm').onsubmit=async e=>{e.preventDefault();if(busy)return;const good=[],bad=[],left=[];let dup=0;const key=f=>[f.date,f.from,f.to,f.no].join(),seen=new Set(fl.map(key));
  rows($('itxt').value.replace(/^\ufeff/,'')).forEach((r,i)=>{if(!r.some(Boolean)||r[0]==='日付')return;
   const m=(r[0]||'').normalize('NFKC').match(/^(\d{4})(?:[-\/.年](\d{1,2})(?:[-\/.月](\d{1,2})日?|月)?|年)?$/),date=m&&mkDate(m[1],m[2],m[3]),from=resolve(r[1]),to=resolve(r[2]);
@@ -330,9 +364,9 @@ $('file').onchange=async()=>{const f=$('file').files[0];$('file').value='';if(!f
  const add=Object.entries(j.flights).filter(([id,x])=>/^[a-z0-9]+$/.test(id)&&okF(x));
  $('smsg').textContent='読み込んでいます…';try{let bad=0;for(const p of Array.isArray(j.photos)?j.photos:[]){if(!/^[a-z0-9]+$/.test(p?.id))continue;let q;try{q={id:p.id,blob:unb(p.b),th:unb(p.t)}}catch{bad++;continue}await putPic(q)}
  commit(d=>{for(const[id,x]of add)d.flights[id]=clean(x);const t=j.set||{};d.set.name=String(t.name||d.set.name||'').slice(0,20);d.set.color=String(t.color||d.set.color||'');d.set.msg=String(t.msg||d.set.msg||'').slice(0,500)});$('sdlg').close();toast(`${add.length}便を読み込みました`+(bad?`（写真${bad}枚は読めませんでした）`:''));gift()}catch(x){$('smsg').textContent=err(x)}};
-try{readDb();loaded=true;$('add').disabled=$('imp').disabled=false}catch{$('empty').textContent='';$('note').textContent='この端末の記録を読み込めませんでした。プライベートブラウズになっていないか確認してください。'}
+try{readDb();loaded=true;$('add').disabled=$('imp').disabled=$('shot').disabled=false}catch{$('empty').textContent='';$('note').textContent='この端末の記録を読み込めませんでした。プライベートブラウズになっていないか確認してください。'}
 show();addEventListener('storage',e=>{if(e.key===KEY){readDb();show()}});
-apReady.then(()=>{$('note').textContent=''},()=>{$('add').disabled=$('imp').disabled=true});
+apReady.then(()=>{$('note').textContent=''},()=>{$('add').disabled=$('imp').disabled=$('shot').disabled=true});
 // どの便からも外れて1日以上たった写真を片づける
 if(loaded&&fl.length)px('readonly',o=>o.getAllKeys()).then(async ks=>{const use=new Set(fl.flatMap(f=>f.ph||[]));for(const k of ks)if(!use.has(k)){const p=await getPic(k);if(p&&Date.now()-p.at>864e5)await px('readwrite',o=>o.delete(k))}}).catch(()=>{});
 navigator.storage?.persist?.().catch(()=>{});
