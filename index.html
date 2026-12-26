@@ -72,6 +72,7 @@ textarea{min-height:88px;resize:vertical}#itxt{min-height:190px}
 #bn{font:800 20px var(--num);color:var(--red)}#bl{list-style:none;margin:8px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:0 28px}
 #bl li{border-bottom:1px solid var(--line);padding:8px 0 12px}#bl button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:4px 0;text-align:start}#bl i{margin-left:auto;font-style:normal;color:var(--dim);font-size:14px}.fl{font-size:28px;line-height:1}
 #bl p{display:flex;flex-wrap:wrap;gap:6px}#bl p span{background:var(--field);border:1px solid var(--line);border-radius:14px;padding:3px 12px;font-size:14px}
+.ck{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}.ck input{width:24px;height:24px;min-height:0;margin:0;flex:none;accent-color:var(--acc)}.ck small{display:block;font-weight:500;color:var(--dim);font-size:13px}.tr{display:inline-block;border:1px solid var(--line);background:var(--field);border-radius:12px;padding:1px 10px;font-size:13px;margin-right:6px}
 .th{display:flex;flex-wrap:wrap;gap:6px;grid-column:2/-1;margin-top:4px}.th img{width:64px;height:64px;object-fit:cover;border-radius:12px;background:var(--line)}
 #album{display:flex;gap:10px;overflow-x:auto;padding:4px 4px 10px}#album button{flex:none;padding:0;border:0;border-radius:18px;width:124px;height:124px;overflow:hidden;background:var(--line)}#album img{width:100%;height:100%;object-fit:cover;display:block}
 #pics{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}#pics div{position:relative}#pics img{width:84px;height:84px;object-fit:cover;border-radius:14px;display:block}#pics div button{position:absolute;right:-8px;top:-8px;min-height:32px;width:32px;height:32px;padding:0;line-height:1}#pa{width:84px;height:84px;border-style:dashed;border-color:var(--dim);border-radius:14px;padding:4px;font-size:14px}
@@ -97,7 +98,7 @@ dialog form h3{grid-column:1/-1;font:800 17px "M PLUS Rounded 1c",sans-serif;pad
 <p id="note" role="status"></p>
 <div class="bar"><input id="q" type="search" aria-label="検索" placeholder="空港、航空会社、便名、メモで検索"><select id="yr" aria-label="年"><option value="">すべての年</option></select><button id="shot" disabled>スクショから追加</button><button id="imp" disabled>まとめて入力</button><input type="file" id="sf" accept="image/*" multiple hidden><button id="set">設定・バックアップ</button></div>
 <section id="alb" hidden><h2>思い出の写真</h2><div id="album"></div></section>
-<section id="been" hidden><h2>行った国と都市</h2><p id="bn"></p><ul id="bl"></ul><p class="hint">乗り継ぎで立ち寄った空港も数えます。国を押すと、その国の便だけを表示します。</p></section>
+<section id="been" hidden><h2>行った国と都市</h2><p id="bn"></p><ul id="bl"></ul><p class="hint">乗り継ぎだけの場所は、その便を開いて「到着地は乗り継ぎだけ」に印を付けると数えません。国を押すと、その国の便だけを表示します。</p></section>
 <div id="cols"><section><div id="list"></div><p id="none" hidden></p><button id="more" hidden>さらに表示</button></section><aside id="rank"></aside></div>
 </main>
 <dialog id="dlg" aria-labelledby="dt"><form id="fm" novalidate autocomplete="off">
@@ -106,6 +107,7 @@ dialog form h3{grid-column:1/-1;font:800 17px "M PLUS Rounded 1c",sans-serif;pad
 <label class="t">月<select id="mo"></select></label><label class="t">日<select id="da"></select></label>
 <label>出発<input id="fr" role="combobox" aria-expanded="false" placeholder="羽田、HND"><div class="sg" hidden></div></label>
 <label>到着<input id="to" role="combobox" aria-expanded="false" placeholder="那覇、OKA"><div class="sg" hidden></div></label>
+<label class="all ck"><input type="checkbox" id="tr"><span>到着地は乗り継ぎだけ<small>行った国と都市に数えません</small></span></label>
 <label>便名<input id="no" placeholder="NH461" maxlength="10"></label>
 <label>航空会社<input id="al" list="als" placeholder="便名から自動入力" maxlength="60"></label><datalist id="als"></datalist>
 <label class="t">クラス<select id="cl"><option value="">未選択</option><option>エコノミー</option><option>プレミアムエコノミー</option><option>ビジネス</option><option>ファースト</option><option>国内線上位クラス</option></select></label>
@@ -148,6 +150,13 @@ const nm=c=>{const a=AP.get(c);return a?a.ja||a.city||a.name:c};
 // 同じ都市の空港はまとめて数える
 const TOWN={HND:'東京',NRT:'東京',ITM:'大阪',KIX:'大阪',CTS:'札幌',OKD:'札幌',NGO:'名古屋',NKM:'名古屋',MMY:'宮古島',SHI:'宮古島',IBR:'茨城'};
 const town=a=>TOWN[a.code]||(a.ja?(a.country==='JP'?a.ja:a.ja.split('・')[0]):a.city||a.name);
+// 乗り継ぎの印がある便の到着と、そこから次に出る便の出発を「行った」から除く
+const tkey=c=>{const a=AP.get(c);return a?a.country+town(a):c};
+const dayNo=d=>{const[y,m,x]=d.split('-');return Date.UTC(+y,m-1,+x)/864e5};
+function transit(){const skip=new Set,used=new Set;for(const f of[...fl].reverse()){if(!f.tr)continue;skip.add(f.id+'>');let best=null,bd=9;
+  for(const g of fl){if(g===f||used.has(g.id)||tkey(g.from)!==tkey(f.to))continue;let d;if(f.date.length===10&&g.date.length===10){d=dayNo(g.date)-dayNo(f.date);if(d<0||d>2)continue}else{const n=Math.min(f.date.length,g.date.length);if(f.date.slice(0,n)!==g.date.slice(0,n))continue;d=3}
+   if(tkey(g.to)===tkey(f.from))d+=.5;if(d<bd){bd=d;best=g}}
+  if(best){used.add(best.id);skip.add('<'+best.id)}}return skip}
 const flag=c=>/^[A-Z]{2}$/.test(c)?String.fromCodePoint(...[...c].map(x=>127397+x.charCodeAt(0))):'';
 const p2=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date;return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
@@ -178,7 +187,7 @@ function render(){
  const ys=[...new Set(fl.map(f=>f.date.slice(0,4)))].sort().reverse(),cur=$('yr').value;
  $('yr').innerHTML='<option value="">すべての年</option>'+ys.map(y=>`<option value="${esc(y)}">${esc(y)}年</option>`).join('');$('yr').value=ys.includes(cur)?cur:'';
  const v=view(),done=v.filter(f=>!future(f)),tot=done.reduce((s,f)=>s+km(f),0),h=done.reduce((s,f)=>s+hrs(km(f)),0),aps=count(done.flatMap(f=>[f.from,f.to]));
- const land2=new Map;for(const[c]of aps){const a=AP.get(c);if(!a)continue;if(!land2.has(a.country))land2.set(a.country,new Set);land2.get(a.country).add(town(a))}
+ const skip=transit(),land2=new Map;for(const[c]of count(done.flatMap(f=>[skip.has('<'+f.id)?'':f.from,skip.has(f.id+'>')?'':f.to]))){const a=AP.get(c);if(!a)continue;if(!land2.has(a.country))land2.set(a.country,new Set);land2.get(a.country).add(town(a))}
  const towns=[...land2.values()].reduce((n,x)=>n+x.size,0);
  $('been').hidden=!land2.size;$('bn').textContent=`${land2.size}の国・地域、${towns}都市`;
  $('bl').innerHTML=[...land2].map(([c,t])=>`<li><button data-c="${esc(ctry(c))}"><span class="fl" aria-hidden="true">${flag(c)}</span><b>${esc(ctry(c))}</b><i>${t.size}都市</i></button><p>${[...t].map(x=>`<span>${esc(x)}</span>`).join('')}</p></li>`).join('');
@@ -187,7 +196,7 @@ function render(){
  let out='',y='';const cy=count(v.map(f=>f.date.slice(0,4)));
  for(const f of v.slice(0,shown)){const Y=f.date.slice(0,4);if(Y!==y){y=Y;out+=`<h3>${esc(Y)}<span>${cy.find(c=>c[0]===Y)[1]}便</span></h3>`}
   const[,m,d]=f.date.split('-'),sub=[f.al,f.no,f.cl,f.se,f.ac].filter(Boolean).map(esc).join('・');
-  out+=`<button class="f" data-id="${esc(f.id)}"><span class="d">${m?+m+(d?'/'+ +d:'月'):'—'}</span><span class="r">${esc(f.from)}<i>${esc(nm(f.from))}</i>${PLANE}${esc(f.to)}<i>${esc(nm(f.to))}</i></span><span class="k">${km(f)?nf(km(f))+' km':''}</span><span></span><span class="m">${future(f)?'<span class="plan">予定</span> ':''}${fin(f.al,f.no)}${sub}${f.me?(sub?'<br>':'')+esc(f.me):''}</span>${f.ph?.length?`<span class="th">${f.ph.map(p=>`<img data-p="${esc(p)}" alt="写真を見る">`).join('')}</span>`:''}</button>`}
+  out+=`<button class="f" data-id="${esc(f.id)}"><span class="d">${m?+m+(d?'/'+ +d:'月'):'—'}</span><span class="r">${esc(f.from)}<i>${esc(nm(f.from))}</i>${PLANE}${esc(f.to)}<i>${esc(nm(f.to))}</i></span><span class="k">${km(f)?nf(km(f))+' km':''}</span><span></span><span class="m">${future(f)?'<span class="plan">予定</span> ':''}${f.tr?`<span class="tr">${esc(nm(f.to))}で乗り継ぎ</span>`:''}${fin(f.al,f.no)}${sub}${f.me?(sub?'<br>':'')+esc(f.me):''}</span>${f.ph?.length?`<span class="th">${f.ph.map(p=>`<img data-p="${esc(p)}" alt="写真を見る">`).join('')}</span>`:''}</button>`}
  $('list').innerHTML=out;$('more').hidden=v.length<=shown;
  const ph=v.flatMap(f=>(f.ph||[]).map(p=>[p,f])).slice(0,30);$('alb').hidden=!ph.length;$('album').innerHTML=ph.map(([p,f])=>`<button data-p="${esc(p)}" aria-label="${esc(nm(f.from)+'から'+nm(f.to)+'の写真')}"><img data-p="${esc(p)}" alt=""></button>`).join('');loadTh();
  $('none').hidden=!loaded||v.length>0;$('none').textContent=fl.length?'条件に合うフライトはありません。':'「フライトを追加」から最初の1便を記録してください。たくさんあるときは「まとめて入力」が早いです。';
@@ -298,7 +307,7 @@ const err=e=>'この端末に保存できませんでした。空き容量と、
 const IDS=['y','mo','da','fr','to','no','al','cl','se','ac','me'];
 const vals=()=>Object.fromEntries(IDS.map(i=>[i,$(i).value]));
 const fill=o=>IDS.forEach(i=>$(i).value=o[i]??'');
-function open(f,id){edit=id||null;autoAl='';$('msg').textContent='';$('dt').textContent=id?'フライトを編集':'フライトを追加';$('del').hidden=!id;$('next').hidden=!!id;fill(f);pics=(f.ph||[]).map(id=>({id}));drawPics();if(!$('dlg').open)$('dlg').showModal()}
+function open(f,id){edit=id||null;autoAl='';$('msg').textContent='';$('dt').textContent=id?'フライトを編集':'フライトを追加';$('del').hidden=!id;$('next').hidden=!!id;fill(f);$('tr').checked=f.tr===true;pics=(f.ph||[]).map(id=>({id}));drawPics();if(!$('dlg').open)$('dlg').showModal()}
 const toForm=f=>{const[y,m,d]=f.date.split('-');return{...f,y,mo:m?+m:'',da:d?+d:'',fr:lab(f.from),to:lab(f.to)}};
 $('add').onclick=()=>{const d=new Date;open({y:d.getFullYear(),mo:d.getMonth()+1,da:d.getDate()})};
 $('list').onclick=e=>{if(e.target.dataset.p)return viewPic(e.target.dataset.p);const b=e.target.closest('.f');if(b){const f=fl.find(x=>x.id===b.dataset.id);if(f)open(toForm(f),f.id)}};
@@ -309,11 +318,11 @@ $('no').oninput=()=>{const a=alOf($('no').value.normalize('NFKC').trim().toUpper
 async function save(next){if(busy)return;const v=vals(),date=mkDate(v.y,v.mo,v.da),from=resolve(v.fr),to=resolve(v.to);
  const m=!date?'日付を確認してください。日を入れるときは月も必要です。':!from?'出発空港を候補から選んでください。':!to?'到着空港を候補から選んでください。':from===to?'出発と到着が同じ空港になっています。':'';
  $('msg').textContent=m;if(m)return;
- const f={date,from,to,no:v.no.normalize('NFKC').trim().toUpperCase(),al:v.al.trim(),cl:v.cl,se:v.se.trim().toUpperCase(),ac:v.ac.trim(),me:v.me.trim(),ph:pics.map(p=>p.id)};
+ const f={date,from,to,no:v.no.normalize('NFKC').trim().toUpperCase(),al:v.al.trim(),cl:v.cl,se:v.se.trim().toUpperCase(),ac:v.ac.trim(),me:v.me.trim(),tr:$('tr').checked,ph:pics.map(p=>p.id)};
  busy=true;$('save').disabled=$('next').disabled=true;
  try{const isNew=!edit;for(const p of pics)if(p.blob){await putPic(p);delete p.blob}await(edit?col.doc(edit):col.doc()).set(f);
   if(next){open({y:v.y,mo:v.mo,da:v.da,fr:lab(to),al:f.al,cl:f.cl});toast('保存しました');$('to').focus()}
-  else{$('dlg').close();toast('保存しました',isNew?'帰りの便も追加':'',()=>open({...toForm({...f,from:to,to:from}),no:'',se:'',me:'',ph:[]}))}
+  else{$('dlg').close();toast('保存しました',isNew?'帰りの便も追加':'',()=>open({...toForm({...f,from:to,to:from}),no:'',se:'',me:'',tr:false,ph:[]}))}
  }catch(e){$('msg').textContent=err(e)}
  busy=false;$('save').disabled=$('next').disabled=false}
 $('fm').onsubmit=e=>{e.preventDefault();save()};$('next').onclick=()=>save(true);
@@ -333,7 +342,7 @@ $('ifm').onsubmit=async e=>{e.preventDefault();if(busy)return;const good=[],bad=
  rows($('itxt').value.replace(/^\ufeff/,'')).forEach((r,i)=>{if(!r.some(Boolean)||r[0]==='日付')return;
   const m=(r[0]||'').normalize('NFKC').match(/^(\d{4})(?:[-\/.年](\d{1,2})(?:[-\/.月](\d{1,2})日?|月)?|年)?$/),date=m&&mkDate(m[1],m[2],m[3]),from=resolve(r[1]),to=resolve(r[2]);
   const w=!date?'日付':!from?'出発空港':!to?'到着空港':from===to?'空港':'';if(w){bad.push(`${i+1}行目：${w}を読み取れません`);left.push(r);return}
-  const no=(r[3]||'').normalize('NFKC').toUpperCase(),f={date,from,to,no,al:r[4]||alOf(no),cl:r[5]||'',se:r[6]||'',ac:r[7]||'',me:r.slice(8).join(', ')};
+  const tl=r.slice(8),tr=tl.length>1&&/^(乗り継ぎ)?$/.test(tl.at(-1))&&tl.pop()==='乗り継ぎ',no=(r[3]||'').normalize('NFKC').toUpperCase(),f={date,from,to,no,al:r[4]||alOf(no),cl:r[5]||'',se:r[6]||'',ac:r[7]||'',me:tl.join(', '),tr};
   if(seen.has(key(f))){dup++;return}seen.add(key(f));good.push(f)});
  if(!good.length&&!bad.length){$('imsg').textContent=dup?'すべて記録済みの便です。':'フライトを入力してください。';return}
  busy=true;$('igo').disabled=true;let n=0;try{for(const f of good){await col.doc().set(f);n++;$('igo').textContent=`${n} / ${good.length}`}
@@ -351,7 +360,7 @@ get('land-110m.json').then(r=>r.json()).then(t=>{gland=topojson.feature(t,t.obje
 get('land-50m.json').then(r=>r.json()).then(t=>{land=topojson.feature(t,t.objects.land);draw()}).catch(()=>{});
 const KEY='flightlog-v1';let db={flights:{},set:{}};
 const okF=f=>f&&typeof f==='object'&&/^\d{4}(-\d\d){0,2}$/.test(f.date)&&/^[A-Z0-9]{3}$/.test(f.from)&&/^[A-Z0-9]{3}$/.test(f.to);
-const clean=f=>Object.fromEntries(['date','from','to','no','al','cl','se','ac','me'].map(k=>[k,String(f[k]??'').slice(0,2000)]).concat([['ph',(Array.isArray(f.ph)?f.ph:[]).filter(x=>/^[a-z0-9]+$/.test(x)).slice(0,10)]]));
+const clean=f=>Object.fromEntries(['date','from','to','no','al','cl','se','ac','me'].map(k=>[k,String(f[k]??'').slice(0,2000)]).concat([['tr',f.tr===true],['ph',(Array.isArray(f.ph)?f.ph:[]).filter(x=>/^[a-z0-9]+$/.test(x)).slice(0,10)]]));
 const readDb=()=>{const t=localStorage.getItem(KEY);if(t){const j=JSON.parse(t);db={flights:j.flights||{},set:j.set||{}}}};
 const show=()=>{fl=Object.entries(db.flights).filter(([,f])=>okF(f)).map(([id,f])=>({...f,id})).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);
  const n=db.set.name;$('ttl').textContent=document.title=n?n+'のフライトログ':'フライトログ';document.documentElement.dataset.c=db.set.color||'';render()};
@@ -377,7 +386,7 @@ $('bk').onclick=async()=>{if($('bk').disabled)return;$('bk').disabled=true;try{
  if(ok==='again'){$('bk').textContent='準備できました。押して保存';$('smsg').textContent='もう一度ボタンを押すと保存先を選べます。'}
  else{ready=null;$('bk').textContent='バックアップを保存';if(ok){commit(d=>{d.set.bk=today()});last()}$('smsg').textContent=ok?`バックアップを書き出しました（写真${n}枚）。`+(lost?`${lost}枚は見つかりませんでした。`:''):'保存を取り消しました。'}
  }catch(x){ready=null;$('smsg').textContent=err(x)}$('bk').disabled=false};
-$('exp').onclick=()=>out('flights-'+today()+'.csv','\ufeff日付,出発,到着,便名,航空会社,クラス,座席,機材,メモ\n'+fl.map(f=>line([f.date,f.from,f.to,f.no,f.al,f.cl,f.se,f.ac,f.me].map(x=>x||''))).join('\n'),'text/csv');
+$('exp').onclick=()=>out('flights-'+today()+'.csv','\ufeff日付,出発,到着,便名,航空会社,クラス,座席,機材,メモ,乗り継ぎ\n'+fl.map(f=>line([f.date,f.from,f.to,f.no,f.al,f.cl,f.se,f.ac,f.me,f.tr?'乗り継ぎ':''].map(x=>x||''))).join('\n'),'text/csv');
 $('rs').onclick=()=>$('file').click();
 $('file').onchange=async()=>{const f=$('file').files[0];$('file').value='';if(!f)return;let j;try{j=JSON.parse(await f.text())}catch{}
  if(j?.app!=='flightlog'||!j.flights){$('smsg').textContent='このアプリのバックアップファイルではないようです。';return}
