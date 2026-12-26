@@ -57,7 +57,7 @@ dialog h2{margin:0;grid-column:1/-1}
 label{grid-column:span 3;font-size:14px;font-weight:700;position:relative}label.t{grid-column:span 2}.all{grid-column:1/-1}
 label input,label select,label textarea{font-weight:500;margin-top:4px}
 .sg{position:absolute;z-index:5;top:100%;left:0;width:100%;background:var(--field);border:1px solid var(--dim);border-radius:8px;max-height:270px;overflow:auto;box-shadow:0 10px 24px #3a0f2540}
-label:nth-of-type(5) .sg{left:auto;right:0}
+label:nth-of-type(7) .sg{left:auto;right:0}
 .sg div{padding:8px 12px;min-height:44px;cursor:pointer;font-weight:500;line-height:1.35}
 .sg div[aria-selected=true]{background:var(--acc);color:#fff}.sg b{font:700 18px var(--num);margin-right:6px}.sg small{display:block;font-size:13px;opacity:.8;overflow-wrap:anywhere}
 .act{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;align-items:center}
@@ -73,6 +73,7 @@ textarea{min-height:88px;resize:vertical}#itxt{min-height:190px}
 #bl li{border-bottom:1px solid var(--line);padding:8px 0 12px}#bl button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:4px 0;text-align:start}#bl i{margin-left:auto;font-style:normal;color:var(--dim);font-size:14px}.fl{font-size:28px;line-height:1}
 #bl p{display:flex;flex-wrap:wrap;gap:6px}#bl p span{background:var(--field);border:1px solid var(--line);border-radius:14px;padding:3px 12px;font-size:14px}
 .ck{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}.ck input{width:24px;height:24px;min-height:0;margin:0;flex:none;accent-color:var(--acc)}.ck small{display:block;font-weight:500;color:var(--dim);font-size:13px}.tr{display:inline-block;border:1px solid var(--line);background:var(--field);border-radius:12px;padding:1px 10px;font-size:13px;margin-right:6px}
+#rt{font-size:14px;color:var(--dim);line-height:1.5}#rt div{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}#rt button{padding:6px 14px;font-size:15px}
 .th{display:flex;flex-wrap:wrap;gap:6px;grid-column:2/-1;margin-top:4px}.th img{width:64px;height:64px;object-fit:cover;border-radius:12px;background:var(--line)}
 #album{display:flex;gap:10px;overflow-x:auto;padding:4px 4px 10px}#album button{flex:none;padding:0;border:0;border-radius:18px;width:124px;height:124px;overflow:hidden;background:var(--line)}#album img{width:100%;height:100%;object-fit:cover;display:block}
 #pics{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}#pics div{position:relative}#pics img{width:84px;height:84px;object-fit:cover;border-radius:14px;display:block}#pics div button{position:absolute;right:-8px;top:-8px;min-height:32px;width:32px;height:32px;padding:0;line-height:1}#pa{width:84px;height:84px;border-style:dashed;border-color:var(--dim);border-radius:14px;padding:4px;font-size:14px}
@@ -105,11 +106,12 @@ dialog form h3{grid-column:1/-1;font:800 17px "M PLUS Rounded 1c",sans-serif;pad
 <h2 id="dt">フライトを追加</h2>
 <label class="t">年<input id="y" inputmode="numeric" maxlength="4" placeholder="2024"></label>
 <label class="t">月<select id="mo"></select></label><label class="t">日<select id="da"></select></label>
+<label>便名<input id="no" placeholder="NH461" maxlength="10"></label>
+<label>航空会社<input id="al" list="als" placeholder="便名から自動入力" maxlength="60"></label><div class="all" id="rt" role="status" hidden></div>
 <label>出発<input id="fr" role="combobox" aria-expanded="false" placeholder="羽田、HND"><div class="sg" hidden></div></label>
 <label>到着<input id="to" role="combobox" aria-expanded="false" placeholder="那覇、OKA"><div class="sg" hidden></div></label>
 <label class="all ck"><input type="checkbox" id="tr"><span>到着地は乗り継ぎだけ<small>行った国と都市に数えません</small></span></label>
-<label>便名<input id="no" placeholder="NH461" maxlength="10"></label>
-<label>航空会社<input id="al" list="als" placeholder="便名から自動入力" maxlength="60"></label><datalist id="als"></datalist>
+<datalist id="als"></datalist>
 <label class="t">クラス<select id="cl"><option value="">未選択</option><option>エコノミー</option><option>プレミアムエコノミー</option><option>ビジネス</option><option>ファースト</option><option>国内線上位クラス</option></select></label>
 <label class="t">座席<input id="se" placeholder="12A" maxlength="8"></label><label class="t">機材<input id="ac" placeholder="787-9" maxlength="40"></label>
 <label class="all">メモ<textarea id="me" maxlength="2000"></textarea></label>
@@ -119,7 +121,7 @@ dialog form h3{grid-column:1/-1;font:800 17px "M PLUS Rounded 1c",sans-serif;pad
 <div class="act"><button type="button" class="l" id="del">削除</button><button type="button" class="x">閉じる</button><button type="button" id="next">保存して次を入力</button><button class="main" id="save">保存</button></div>
 </form></dialog>
 <dialog id="idlg" aria-labelledby="it"><form id="ifm"><h2 id="it">まとめて入力</h2>
-<p class="hint">1行に1便、「日付, 出発, 到着」の順に書いてください。続けて「便名, 航空会社, クラス, 座席, 機材, メモ」も書けます。空港は3文字コードか日本語名。日付は年だけでも大丈夫です。このアプリで保存したCSVも貼り付けられます。</p>
+<p class="hint">1行に1便、「日付, 出発, 到着」の順に書いてください。「2024-03-12,,,NH61」のように、空港の代わりに便名だけでも書けます。続けて「便名, 航空会社, クラス, 座席, 機材, メモ」も書けます。空港は3文字コードか日本語名。日付は年だけでも大丈夫です。このアプリで保存したCSVも貼り付けられます。</p>
 <label class="all">フライト<textarea id="itxt" placeholder="2024-03-12, HND, CTS, NH61&#10;2023-08, 成田, ホノルル&#10;2019, 関西, ICN"></textarea></label>
 <p id="ihint" class="hint" role="status"></p><p id="imsg" role="alert"></p><div class="act"><button type="button" class="x">閉じる</button><button class="main" id="igo">追加する</button></div></form></dialog>
 <dialog id="sdlg" aria-labelledby="st"><form id="sfm"><h2 id="st">設定・バックアップ</h2>
@@ -170,6 +172,21 @@ const FIN=Object.fromEntries('NH13448f/3fa9e0 JLc8102e/ffffff MMb5179e/e85fc0 GK
 let finN=0;const fin=(al,no)=>{const c=al?ALC[norm(al)]||(/^(全日空|全日本空輸)$/.test(al)?'NH':al==='日本航空'?'JL':''):AL[(no||'').slice(0,2)]?no.slice(0,2):'';if(!c&&!al)return'';
  const[a,b]=FIN[c]||['ff8fb6','ffffff'],dark=parseInt(a.slice(0,2),16)*.3+parseInt(a.slice(2,4),16)*.59+parseInt(a.slice(4),16)*.11<160,i='fin'+finN++;
  return`<svg class="fin" viewBox="0 0 40 30" aria-hidden="true"><clipPath id="${i}"><path d="M2 29 17 4q2-3 6-3h12q4 0 3 4l-5 21q-1 3-4 3z"/></clipPath><g clip-path="url(#${i})"><path fill="#${a}" d="M0 0h40v30H0z"/><path fill="#${b}" d="M14 0h26v6H8z"/></g><path d="M2 29 17 4q2-3 6-3h12q4 0 3 4l-5 21q-1 3-4 3z" fill="none" stroke="#fff" stroke-width="1.500"/><text x="23" y="23" text-anchor="middle" fill="${dark?'#fff':'#222'}">${esc(c||'')}</text></svg>`};
+
+// 便名→路線（vradarserver/standing-data・CC0 の現在のデータ）
+let RT=null,rtp=null,autoR={fr:'',to:''},baseR={fr:'',to:''};const routes=()=>rtp??=get('routes.txt').then(x=>x.text()).then(t=>{RT=new Map(t.split('\n').map(l=>[l.slice(0,2),l.slice(2)+' ']))}).catch(()=>{rtp=null});
+const fno=v=>{const m=String(v||'').normalize('NFKC').toUpperCase().replace(/[\s-]/g,'').match(/^(ANA|JAL|[A-Z]{2}|[A-Z]\d|\d[A-Z])0*([1-9]\d{0,3})$/);return m?[{ANA:'NH',JAL:'JL'}[m[1]]||m[1],m[2]]:null};
+function legs(no){const n=fno(no),m=n&&RT?.get(n[0])?.match(new RegExp(' '+n[1]+'([A-Z][A-Z0-9]{5,11}) '));if(!m)return[];const a=m[1].match(/.{3}/g),o=[];for(let i=0;i+1<a.length;i++)o.push([a[i],a[i+1]]);if(a.length>2&&a[0]!==a.at(-1))o.push([a[0],a.at(-1)]);return o}
+function showRt(picked){const no=$('no').value,o=legs(no),el=$('rt');el.hidden=true;
+ // 便名を直したら、前の便名で入った空港は元に戻す
+ if(picked!==true)for(const i of['fr','to'])if(autoR[i]&&$(i).value===autoR[i])$(i).value=autoR[i]=baseR[i];
+ if(!fno(no))return;
+ const can=i=>!$(i).value.trim()||$(i).value===autoR[i],set=([a,b])=>{$('fr').value=autoR.fr=lab(a);$('to').value=autoR.to=lab(b)};
+ if(!o.length){if(RT&&no.trim().length>3){el.textContent='この便名の路線は見つかりませんでした。空港を入力してください。';el.hidden=false}return}
+ if(o.length===1&&can('fr')&&can('to'))set(o[0]);
+ const same=o.some(([a,b])=>$('fr').value===lab(a)&&$('to').value===lab(b));el.hidden=false;
+ el.innerHTML=(o.length>1?'経由便です。乗った区間を選んでください。':same?'便名から路線を入れました。今の路線データなので、昔の便は違うことがあります。':'今の路線データでは、次の区間です。')+(o.length>1||!same?'<div>'+o.map(([a,b],i)=>`<button type="button" data-i="${i}">${esc(nm(a))} → ${esc(nm(b))}</button>`).join('')+'</div>':'');
+ el.onclick=e=>{const i=e.target.dataset.i;if(i!==undefined){set(o[i]);showRt(true)}}}
 
 function find(q){q=norm(q).trim();if(!q)return[];const o=[];
  for(const a of AP.values()){const c=a.code.toLowerCase(),i=a.s.indexOf(q);if(c!==q&&i<0)continue;
@@ -269,13 +286,14 @@ function parseShot(t){t=t.normalize('NFKC').replace(/([\u3040-\u30ff\u4e00-\u9ff
  const N=E.filter(e=>e.k==='n').filter((e,i,a)=>!i||e.v!==a[i-1].v),D=E.filter(e=>e.k==='d'),dist=(e,p)=>e.at<p.at?p.at-e.end:Math.max(0,e.at-p.end);
  const near1=(L,p)=>L.length?L.reduce((a,b)=>dist(b,p)<dist(a,p)?b:a).v:'';
  const DD=D.filter((e,i)=>!i||e.v!==D[i-1].v);
+ if(!P.length&&N.length){const rows=N.map((n,i)=>({n,i,g:legs(n.v)})).filter(x=>x.g.length===1).map(({n,i,g})=>({date:DD.length===N.length?DD[i].v:near1(D,n),from:g[0][0],to:g[0][1],no:n.v}));return{guess,byNo:rows.length>0,rows}}
  return{guess,rows:P.map((p,i)=>({date:DD.length===P.length?DD[i].v:D.filter(d=>d.at<=p.at).at(-1)?.v||near1(D,p),from:p.from,to:p.to,no:N.length===P.length?N[i].v:near1(N,p)}))}}
 $('shot').onclick=()=>$('sf').click();
-$('sf').onchange=async()=>{const fs=[...$('sf').files].slice(0,20);$('sf').value='';if(!fs.length||busy)return;busy=true;$('igo').disabled=true;$('imsg').textContent='';const got=[];let none=0,guess=false;if(!$('idlg').open)$('idlg').showModal();
- try{$('ihint').textContent='読み取りの準備をしています…（はじめの1回は約10MBをダウンロードします）';const w=await ocr();
-  for(const[i,f]of fs.entries()){$('ihint').textContent=`読み取っています… ${i+1} / ${fs.length}枚`;let r;try{const c=await ocrImg(f);r=parseShot((await w.recognize(c)).data.text)}catch{none++;continue}if(!r.rows.length)none++;guess||=r.guess;got.push(...r.rows)}
+$('sf').onchange=async()=>{const fs=[...$('sf').files].slice(0,20);$('sf').value='';if(!fs.length||busy)return;busy=true;$('igo').disabled=true;$('imsg').textContent='';const got=[];let none=0,guess=false,byNo=false;if(!$('idlg').open)$('idlg').showModal();
+ try{$('ihint').textContent='読み取りの準備をしています…（はじめの1回は約10MBをダウンロードします）';const[w]=await Promise.all([ocr(),routes()]);
+  for(const[i,f]of fs.entries()){$('ihint').textContent=`読み取っています… ${i+1} / ${fs.length}枚`;let r;try{const c=await ocrImg(f);r=parseShot((await w.recognize(c)).data.text)}catch{none++;continue}if(!r.rows.length)none++;guess||=r.guess;byNo||=!!r.byNo;got.push(...r.rows)}
   const L=[...new Set(got.map(f=>line([f.date,f.from,f.to,f.no])))];if(L.length)$('itxt').value=[$('itxt').value.trim(),...L].filter(Boolean).join('\n');
-  $('ihint').textContent=(L.length?`${L.length}便を読み取りました。読み間違いがあるので、日付・空港・便名を確かめてから「追加する」を押してください。`+(guess?'年が写っていない便は、年を推測しています。':'')+(L.some(l=>l[0]===',')?'日付が空の行は、行の先頭に書き足してください。':''):'')+(none?`${none}枚からは便を見つけられませんでした。日付と空港がはっきり写った画像で試してください。`:'');
+  $('ihint').textContent=(L.length?`${L.length}便を読み取りました。読み間違いがあるので、日付・空港・便名を確かめてから「追加する」を押してください。`+(guess?'年が写っていない便は、年を推測しています。':'')+(byNo?'空港が読めない便は、便名から今の路線を入れています。':'')+(L.some(l=>l[0]===',')?'日付が空の行は、行の先頭に書き足してください。':''):'')+(none?`${none}枚からは便を見つけられませんでした。日付と空港がはっきり写った画像で試してください。`:'');
  }catch{$('ihint').textContent='読み取りの準備ができませんでした。はじめの1回はネットにつながった状態で試してください。'}busy=false;$('igo').disabled=false};
 
 // 地球と飛行機
@@ -307,18 +325,18 @@ const err=e=>'この端末に保存できませんでした。空き容量と、
 const IDS=['y','mo','da','fr','to','no','al','cl','se','ac','me'];
 const vals=()=>Object.fromEntries(IDS.map(i=>[i,$(i).value]));
 const fill=o=>IDS.forEach(i=>$(i).value=o[i]??'');
-function open(f,id){edit=id||null;autoAl='';$('msg').textContent='';$('dt').textContent=id?'フライトを編集':'フライトを追加';$('del').hidden=!id;$('next').hidden=!!id;fill(f);$('tr').checked=f.tr===true;pics=(f.ph||[]).map(id=>({id}));drawPics();if(!$('dlg').open)$('dlg').showModal()}
+function open(f,id){edit=id||null;autoAl='';$('msg').textContent='';$('dt').textContent=id?'フライトを編集':'フライトを追加';$('del').hidden=!id;$('next').hidden=!!id;fill(f);routes();$('rt').hidden=true;autoR={fr:id?'':f.fr||'',to:id?'':f.to||''};baseR={...autoR};$('tr').checked=f.tr===true;pics=(f.ph||[]).map(id=>({id}));drawPics();if(!$('dlg').open)$('dlg').showModal()}
 const toForm=f=>{const[y,m,d]=f.date.split('-');return{...f,y,mo:m?+m:'',da:d?+d:'',fr:lab(f.from),to:lab(f.to)}};
 $('add').onclick=()=>{const d=new Date;open({y:d.getFullYear(),mo:d.getMonth()+1,da:d.getDate()})};
 $('list').onclick=e=>{if(e.target.dataset.p)return viewPic(e.target.dataset.p);const b=e.target.closest('.f');if(b){const f=fl.find(x=>x.id===b.dataset.id);if(f)open(toForm(f),f.id)}};
 document.querySelectorAll('.x').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 function mkDate(y,m,d){y=String(y).normalize('NFKC').trim();if(!/^(19|20)\d\d$/.test(y))return null;if(!m)return d?null:y;m=+m;if(m<1||m>12)return null;if(!d)return y+'-'+p2(m);d=+d;const t=new Date(+y,m-1,d);return t.getMonth()===m-1&&t.getDate()===d?`${y}-${p2(m)}-${p2(d)}`:null}
 const alOf=n=>AL[n.slice(0,2)]||'';
-$('no').oninput=()=>{const a=alOf($('no').value.normalize('NFKC').trim().toUpperCase());if(a&&(!$('al').value||$('al').value===autoAl)){$('al').value=a;autoAl=a}};
+$('no').oninput=()=>{routes().then(()=>showRt());const a=alOf((fno($('no').value)||[''])[0]||$('no').value.normalize('NFKC').trim().toUpperCase());if(a&&(!$('al').value||$('al').value===autoAl)){$('al').value=a;autoAl=a}};
 async function save(next){if(busy)return;const v=vals(),date=mkDate(v.y,v.mo,v.da),from=resolve(v.fr),to=resolve(v.to);
  const m=!date?'日付を確認してください。日を入れるときは月も必要です。':!from?'出発空港を候補から選んでください。':!to?'到着空港を候補から選んでください。':from===to?'出発と到着が同じ空港になっています。':'';
  $('msg').textContent=m;if(m)return;
- const f={date,from,to,no:v.no.normalize('NFKC').trim().toUpperCase(),al:v.al.trim(),cl:v.cl,se:v.se.trim().toUpperCase(),ac:v.ac.trim(),me:v.me.trim(),tr:$('tr').checked,ph:pics.map(p=>p.id)};
+ const f={date,from,to,no:(fno(v.no)||[v.no.normalize('NFKC').trim().toUpperCase()]).join(''),al:v.al.trim(),cl:v.cl,se:v.se.trim().toUpperCase(),ac:v.ac.trim(),me:v.me.trim(),tr:$('tr').checked,ph:pics.map(p=>p.id)};
  busy=true;$('save').disabled=$('next').disabled=true;
  try{const isNew=!edit;for(const p of pics)if(p.blob){await putPic(p);delete p.blob}await(edit?col.doc(edit):col.doc()).set(f);
   if(next){open({y:v.y,mo:v.mo,da:v.da,fr:lab(to),al:f.al,cl:f.cl});toast('保存しました');$('to').focus()}
@@ -338,9 +356,9 @@ for(const i of['fr','to']){const inp=$(i),box=inp.nextElementSibling;let hit=[],
 
 function rows(t){const R=[];let r=[],c='',q=false;const tab=t.includes('\t');for(let i=0;i<t.length;i++){const h=t[i];if(q){if(h==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=h}else if(h==='"'&&!c.trim()){q=true;c=''}else if(h==='\t'||(!tab&&(h===','||h==='、'||h==='，'))){r.push(c.trim());c=''}else if(h==='\n'){r.push(c.trim());R.push(r);r=[];c=''}else if(h!=='\r')c+=h}r.push(c.trim());R.push(r);return R}
 $('imp').onclick=()=>{$('ihint').textContent='';$('imsg').textContent='';$('idlg').showModal()};
-$('ifm').onsubmit=async e=>{e.preventDefault();if(busy)return;const good=[],bad=[],left=[];let dup=0;const key=f=>[f.date,f.from,f.to,f.no].join(),seen=new Set(fl.map(key));
+$('ifm').onsubmit=async e=>{e.preventDefault();if(busy)return;await routes();const good=[],bad=[],left=[];let dup=0;const key=f=>[f.date,f.from,f.to,f.no].join(),seen=new Set(fl.map(key));
  rows($('itxt').value.replace(/^\ufeff/,'')).forEach((r,i)=>{if(!r.some(Boolean)||r[0]==='日付')return;
-  const m=(r[0]||'').normalize('NFKC').match(/^(\d{4})(?:[-\/.年](\d{1,2})(?:[-\/.月](\d{1,2})日?|月)?|年)?$/),date=m&&mkDate(m[1],m[2],m[3]),from=resolve(r[1]),to=resolve(r[2]);
+  const m=(r[0]||'').normalize('NFKC').match(/^(\d{4})(?:[-\/.年](\d{1,2})(?:[-\/.月](\d{1,2})日?|月)?|年)?$/),date=m&&mkDate(m[1],m[2],m[3]),g=!r[1]&&!r[2]?legs(r[3]):[],from=g.length===1?g[0][0]:resolve(r[1]),to=g.length===1?g[0][1]:resolve(r[2]);
   const w=!date?'日付':!from?'出発空港':!to?'到着空港':from===to?'空港':'';if(w){bad.push(`${i+1}行目：${w}を読み取れません`);left.push(r);return}
   const tl=r.slice(8),tr=tl.length>1&&/^(乗り継ぎ)?$/.test(tl.at(-1))&&tl.pop()==='乗り継ぎ',no=(r[3]||'').normalize('NFKC').toUpperCase(),f={date,from,to,no,al:r[4]||alOf(no),cl:r[5]||'',se:r[6]||'',ac:r[7]||'',me:tl.join(', '),tr};
   if(seen.has(key(f))){dup++;return}seen.add(key(f));good.push(f)});
